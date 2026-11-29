@@ -46,11 +46,13 @@
           "normal_fan_speed": "Fan speed of the passes without their own",
           "quiet_fan_speed": "Fan speed while someone is in the room",
           "restore_settings": "Put the robot's settings back after each job",
+          "stop_pause_minutes": "Minutes before a room stopped from the panel is cleaned again",
           "min_battery": "Minimum battery to start"
         },
         "data_description": {
           "quiet_fan_speed": "Used only when a room must be cleaned after its deadline while someone is there.",
-          "restore_settings": "At the end of Tidy Rooms' jobs, the robot gets back the work mode and fan speed it had before (a cleaning started from its app would otherwise inherit them). A setting changed by someone else in the meantime is left as it is."
+          "restore_settings": "At the end of Tidy Rooms' jobs, the robot gets back the work mode and fan speed it had before (a cleaning started from its app would otherwise inherit them). A setting changed by someone else in the meantime is left as it is.",
+          "stop_pause_minutes": "After Back to the dock the room is left alone for this long, even if it reads empty. 0: due again right away."
         },
         "description": "Each menu offers all the options of the robot. Each pass of a room's program can use its own fan speed."
       }
@@ -133,6 +135,7 @@
           "done": "Done for today",
           "waiting_window": "Next pass later (window)",
           "waiting_gap": "Next pass later",
+          "waiting_stopped": "Stopped from the panel",
           "waiting_occupied": "Waiting for the room to be empty",
           "waiting_quiet_hours": "Do not disturb",
           "waiting_awake": "Waiting for wake-up",

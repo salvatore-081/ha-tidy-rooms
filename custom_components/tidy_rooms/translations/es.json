@@ -46,11 +46,13 @@
           "normal_fan_speed": "Potencia de las pasadas sin una propia",
           "quiet_fan_speed": "Potencia de succión con alguien en la habitación",
           "restore_settings": "Restablecer los ajustes del robot tras cada trabajo",
+          "stop_pause_minutes": "Minutos antes de volver a limpiar una habitación detenida desde el panel",
           "min_battery": "Batería mínima para empezar"
         },
         "data_description": {
           "quiet_fan_speed": "Solo se usa cuando una habitación debe limpiarse después de su hora límite mientras hay alguien.",
-          "restore_settings": "Al terminar los trabajos de Tidy Rooms, el robot recupera el modo de trabajo y la potencia que tenía antes (si no, una limpieza iniciada desde su app los heredaría). Un ajuste cambiado por otra persona mientras tanto se deja como está."
+          "restore_settings": "Al terminar los trabajos de Tidy Rooms, el robot recupera el modo de trabajo y la potencia que tenía antes (si no, una limpieza iniciada desde su app los heredaría). Un ajuste cambiado por otra persona mientras tanto se deja como está.",
+          "stop_pause_minutes": "Tras Volver a la base, la habitación se deja tranquila durante este tiempo, aunque parezca vacía. 0: vuelve a estar pendiente enseguida."
         },
         "description": "Cada menú ofrece todas las opciones del robot. Cada pasada del programa de una habitación puede usar su propia potencia."
       }
@@ -133,6 +135,7 @@
           "done": "Hecho por hoy",
           "waiting_window": "Próxima pasada más tarde (franja)",
           "waiting_gap": "Próxima pasada más tarde",
+          "waiting_stopped": "Detenida desde el panel",
           "waiting_occupied": "Esperando a que la habitación esté vacía",
           "waiting_quiet_hours": "No molestar",
           "waiting_awake": "Esperando al despertar",

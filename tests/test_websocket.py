@@ -110,7 +110,7 @@ async def test_room_schema_and_save(
     ]
     assert result["values"][CONF_EMPTY_MINUTES] == 10
     assert result["passes"] == []
-    assert result["pass_defaults"] == {"forced": True}
+    assert result["pass_defaults"] == {"forced": True, "quiet_when_occupied": True}
     assert result["max_passes"] == 6
     assert [f["name"] for f in result["pass_schema"]] == [
         "work_mode",
@@ -118,6 +118,7 @@ async def test_room_schema_and_save(
         "start",
         "end",
         "forced",
+        "quiet_when_occupied",
         "gap_hours",
         "days",
     ]
@@ -145,6 +146,7 @@ async def test_room_schema_and_save(
                 "work_mode": "vacuum",
                 "start": "17:00:00",
                 "forced": False,
+                "quiet_when_occupied": False,
                 "gap_hours": 4,
                 "days": ["mon", "tue"],
             },
@@ -184,9 +186,11 @@ async def test_room_schema_and_save(
         "work_mode": "vacuum",
         "start": "17:00:00",
         "forced": False,
+        "quiet_when_occupied": False,
         "gap_hours": 4,
         "days": ["mon", "tue"],
     }
+    assert saved[0]["quiet_when_occupied"] is True  # the default
 
     # Edit without passes (an older panel) and with keys of 0.3.0: kept as is.
     assert await save(
@@ -322,6 +326,7 @@ async def test_settings(hass: HomeAssistant, freezer, hass_ws_client) -> None:
         "normal_fan_speed",
         "quiet_fan_speed",
         "restore_settings",
+        "stop_pause_minutes",
     ]
     values = res["result"]["values"]
     assert values[CONF_QUIET_FAN_SPEED] == "quiet"
@@ -672,7 +677,7 @@ def test_versions_match() -> None:
     frontend = json.loads((root / "frontend/package.json").read_text())
     lock = json.loads((root / "frontend/package-lock.json").read_text())
     project = (root / "pyproject.toml").read_text()
-    version = "0.4.2"
+    version = "0.5.0"
     assert manifest["version"] == frontend["version"] == version
     assert lock["version"] == lock["packages"][""]["version"] == version
     assert f'version = "{version}"' in project

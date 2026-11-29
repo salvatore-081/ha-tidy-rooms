@@ -12,6 +12,7 @@ export const pass = (over: Partial<PassSnapshot> = {}): PassSnapshot => ({
   start: null,
   end: null,
   forced: true,
+  quiet_when_occupied: true,
   gap_hours: null,
   days: null,
   status: "pending",
@@ -33,6 +34,7 @@ export const room = (over: Partial<RoomSnapshot> = {}): RoomSnapshot => ({
   empty_since: "2026-01-12T09:56:00+01:00",
   proxy_active: false,
   empty_minutes: 10,
+  hold_until: null,
   passes: [
     pass({ id: "full-1", position: 1, work_mode: "mop_after_vacuum", end: "19:00:00" }),
     pass({ id: "vacuum-1", position: 2, work_mode: "vacuum", end: "21:30:00", gap_hours: 6 }),

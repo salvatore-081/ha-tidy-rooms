@@ -32,6 +32,7 @@ from custom_components.tidy_rooms.const import (
     CONF_QUIET_FAN_SPEED,
     CONF_QUIET_START,
     CONF_START_TIMEOUT,
+    CONF_STOP_PAUSE,
     CONF_VACUUM,
     CONF_VACUUM_DEADLINE,
     CONF_VACUUM_MODE_OPTION,
@@ -177,18 +178,76 @@ async def test_full_day(
     assert calls["mode"][-1].data["option"] == "vacuum"
 
 
-async def test_interrupt_when_someone_enters(
+async def test_presence_during_a_job_does_not_stop_it(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup
 ) -> None:
-    """Someone walks in: robot goes home and the room stays due."""
+    """The room's radar sees the robot: a started room is always finished."""
     _, _, calls = setup
     await advance(hass, freezer, 11)
+    fans = len(calls["fan"])
     hass.states.async_set(VACUUM, "cleaning")
     await hass.async_block_till_done()
     hass.states.async_set(SENSOR, "on")
+    await advance(hass, freezer, 5)
+    assert calls["home"] == []
+    assert len(calls["fan"]) == fans  # no switch to the quiet speed either
+    assert status(hass) == "cleaning"
+    assert len(calls["clean_area"]) == 1
+
+
+async def test_presence_during_clean_now_keeps_the_fan_speed(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup
+) -> None:
+    """A forced job started with the room empty does not turn quiet later."""
+    entry, _, calls = setup
+    await advance(hass, freezer, 1)
+    room_id = next(iter(entry.runtime_data.rooms))
+    await entry.runtime_data.async_clean_now(room_id)
+    await hass.async_block_till_done()
+    assert len(calls["clean_area"]) == 1
+    fans = len(calls["fan"])
+    hass.states.async_set(VACUUM, "cleaning")
+    await hass.async_block_till_done()
+    hass.states.async_set(SENSOR, "on")
+    await advance(hass, freezer, 5)
+    assert calls["home"] == []
+    assert len(calls["fan"]) == fans
+    assert "quiet" not in [c.data["fan_speed"] for c in calls["fan"]]
+
+
+async def test_stop_from_the_panel_holds_the_room(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup
+) -> None:
+    """Back to the dock: the empty room is not cleaned again for an hour."""
+    entry, _, calls = setup
+    await advance(hass, freezer, 11)
+    assert len(calls["clean_area"]) == 1
+    hass.states.async_set(VACUUM, "cleaning")
+    await hass.async_block_till_done()
+    await entry.runtime_data.async_stop_job()
     await hass.async_block_till_done()
     assert len(calls["home"]) == 1
-    assert status(hass) == "waiting_occupied"
+    hass.states.async_set(VACUUM, "docked")
+    await advance(hass, freezer, 2)
+    assert status(hass) == "waiting_stopped"
+    await advance(hass, freezer, 55)
+    assert len(calls["clean_area"]) == 1
+    await advance(hass, freezer, 5)
+    assert len(calls["clean_area"]) == 2
+
+
+async def test_stop_without_pause(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """With the pause set to 0 the room is due again right away."""
+    entry, _, calls = await make(hass, freezer, options={CONF_STOP_PAUSE: 0})
+    await advance(hass, freezer, 11)
+    hass.states.async_set(VACUUM, "cleaning")
+    await hass.async_block_till_done()
+    await entry.runtime_data.async_stop_job()
+    hass.states.async_set(VACUUM, "docked")
+    await advance(hass, freezer, 2)
+    assert len(calls["clean_area"]) == 2
 
 
 async def test_retry_when_robot_does_not_start(

@@ -46,11 +46,13 @@
           "normal_fan_speed": "Saugstärke der Durchgänge ohne eigene",
           "quiet_fan_speed": "Saugstufe, wenn jemand im Raum ist",
           "restore_settings": "Einstellungen des Roboters nach jedem Auftrag zurücksetzen",
+          "stop_pause_minutes": "Minuten, bevor ein im Panel gestoppter Raum erneut gereinigt wird",
           "min_battery": "Mindestakkustand zum Starten"
         },
         "data_description": {
           "quiet_fan_speed": "Nur verwendet, wenn ein Raum nach seiner Frist gereinigt werden muss, während jemand da ist.",
-          "restore_settings": "Am Ende der Aufträge von Tidy Rooms erhält der Roboter den Arbeitsmodus und die Saugstärke zurück, die er vorher hatte (sonst würde eine in seiner App gestartete Reinigung sie übernehmen). Eine zwischenzeitlich von jemand anderem geänderte Einstellung bleibt, wie sie ist."
+          "restore_settings": "Am Ende der Aufträge von Tidy Rooms erhält der Roboter den Arbeitsmodus und die Saugstärke zurück, die er vorher hatte (sonst würde eine in seiner App gestartete Reinigung sie übernehmen). Eine zwischenzeitlich von jemand anderem geänderte Einstellung bleibt, wie sie ist.",
+          "stop_pause_minutes": "Nach „Zur Station“ bleibt der Raum so lange in Ruhe, auch wenn er leer ist. 0: sofort wieder fällig."
         },
         "description": "Jedes Menü bietet alle Optionen des Roboters. Jeder Durchgang im Programm eines Raums kann eine eigene Saugstärke verwenden."
       }
@@ -133,6 +135,7 @@
           "done": "Für heute erledigt",
           "waiting_window": "Nächster Durchgang später (Zeitfenster)",
           "waiting_gap": "Nächster Durchgang später",
+          "waiting_stopped": "Im Panel gestoppt",
           "waiting_occupied": "Wartet, bis der Raum leer ist",
           "waiting_quiet_hours": "Nicht stören",
           "waiting_awake": "Wartet auf das Aufwachen",

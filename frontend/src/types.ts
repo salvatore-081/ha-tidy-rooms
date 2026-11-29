@@ -10,6 +10,7 @@ export type RoomStatus =
   | "done"
   | "waiting_window"
   | "waiting_gap"
+  | "waiting_stopped"
   | "waiting_occupied"
   | "waiting_quiet_hours"
   | "waiting_awake"
@@ -18,7 +19,7 @@ export type RoomStatus =
   | "cleaning";
 
 export type WaitReason =
-  "window" | "gap" | "quiet_hours" | "awake" | "empty" | "occupied" | "not_today";
+  "window" | "gap" | "stopped" | "quiet_hours" | "awake" | "empty" | "occupied" | "not_today";
 
 export type PassStatus = "not_today" | "done" | "active" | "skipped" | "pending";
 
@@ -57,6 +58,7 @@ export interface PassSnapshot {
   start: string | null;
   end: string | null;
   forced: boolean;
+  quiet_when_occupied: boolean;
   gap_hours: number | null;
   days: Weekday[] | null;
   status: PassStatus;
@@ -77,6 +79,8 @@ export interface RoomSnapshot {
   empty_since: string | null;
   proxy_active: boolean;
   empty_minutes: number;
+  /** Stopped from the panel: left alone until then. */
+  hold_until: string | null;
   passes: PassSnapshot[];
   last_clean: string | null;
   last_result: JobResult | null;

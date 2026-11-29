@@ -67,6 +67,7 @@ from .const import (
     CONF_RESTORE_SETTINGS,
     CONF_ROOM_ORDER,
     CONF_START_TIMEOUT,
+    CONF_STOP_PAUSE,
     CONF_VACUUM,
     CONF_WAKE_DAYS,
     CONF_WAKE_MINUTES,
@@ -74,6 +75,7 @@ from .const import (
     CONF_WORK_MODE_ENTITY,
     DEFAULT_JOB_DONE_DELAY,
     DEFAULT_START_TIMEOUT,
+    DEFAULT_STOP_PAUSE,
     DOMAIN,
     FAILED_COOLDOWN_MINUTES,
     FINISHED_OK_EVENTS,
@@ -102,7 +104,6 @@ from .planner import (
     pass_from_data,
     pass_states,
     plan,
-    should_interrupt,
 )
 from .schema import work_modes
 
@@ -315,6 +316,10 @@ class TidyRoomsEngine:
         self.restore_settings = bool(opts.get(CONF_RESTORE_SETTINGS, False))
         self.normal_fan: str | None = opts.get(CONF_NORMAL_FAN_SPEED)
         self.quiet_fan: str | None = opts.get(CONF_QUIET_FAN_SPEED)
+        # A room stopped from the panel is left alone for this long.
+        self.stop_pause = timedelta(
+            minutes=int(opts.get(CONF_STOP_PAUSE, DEFAULT_STOP_PAUSE))
+        )
         self.battery_entity: str | None = opts.get(CONF_BATTERY_ENTITY)
         self.finished_event: str | None = opts.get(CONF_FINISHED_EVENT)
         # Binary sensor that is on for the whole job (preferred end signal).
@@ -480,6 +485,7 @@ class TidyRoomsEngine:
             if "done_today" in saved:
                 st.done_today = _done_from_store(saved["done_today"])
                 st.last_clean = _dt(saved.get("last_clean"))
+                st.hold_until = _dt(saved.get("hold_until"))
             else:  # saved by 0.3.0: counts per kind
                 st.last_clean = _dt(saved.get("last_vacuum"))
                 st.done_today = legacy_done(
@@ -545,6 +551,7 @@ class TidyRoomsEngine:
                         for d in r.state.done_today
                     ],
                     "last_clean": _iso(r.state.last_clean),
+                    "hold_until": _iso(r.state.hold_until),
                     "last_result": r.last_result,
                 }
                 for room_id, r in self.rooms.items()
@@ -657,8 +664,9 @@ class TidyRoomsEngine:
         for room in self.rooms.values():
             cfg = room.config
             if entity_id in cfg.occupancy_sensors or entity_id in cfg.proxy_sensors:
+                # Presence only decides when a job starts: a running job is
+                # never stopped or slowed down, since radars can detect the robot.
                 self._refresh_room(room, now)
-                self._check_interrupt(room)
         self._evaluate()
 
     @callback
@@ -793,23 +801,6 @@ class TidyRoomsEngine:
         self._save()
         self._notify()
 
-    def _check_interrupt(self, room: Room) -> None:
-        job = self.job
-        if job is None or job.decision.room_id != room.subentry_id:
-            return
-        if should_interrupt(room.config, room.state, job.decision):
-            _LOGGER.info("Someone entered %s: sending the robot home", room.config.name)
-            self._end_job("interrupted")
-            self.hass.async_create_task(self._async_return_home())
-        elif (
-            job.decision.forced
-            and not job.quiet_applied
-            and room.state.occupied is not False
-            and self.quiet_fan
-        ):
-            job.quiet_applied = True
-            self.hass.async_create_task(self._async_quiet_fan(self.quiet_fan))
-
     # -------------------------------------------------------------- planning
 
     @callback
@@ -900,7 +891,7 @@ class TidyRoomsEngine:
             work_mode,
             any_mode=not self.work_mode_entity,
         )
-        # Forced: someone asked for it, so presence must not interrupt it.
+        # Forced: someone asked for it, even with the room occupied.
         decision = Decision(
             room_id,
             target.pass_id if target else None,
@@ -913,9 +904,16 @@ class TidyRoomsEngine:
         self._notify()
 
     async def async_stop_job(self) -> None:
-        """Stop the current job and send the robot back to the dock."""
+        """Stop the current job and send the robot back to the dock.
+
+        The room is then left alone for a while: whoever stopped the robot
+        does not want it back right away, even if the room reads empty.
+        """
         if self.job is None:
             return
+        room = self.rooms.get(self.job.decision.room_id)
+        if room is not None and self.stop_pause > timedelta(0):
+            room.state.hold_until = dt_util.now() + self.stop_pause
         self._end_job("stopped")
         await self._async_return_home()
 
@@ -956,12 +954,6 @@ class TidyRoomsEngine:
             "select_option",
             {ATTR_ENTITY_ID: self.work_mode_entity, "option": option},
         )
-
-    async def _async_quiet_fan(self, speed: str) -> None:
-        async with self._robot_lock:
-            if self.robot_restore is not None:
-                self.robot_restore.set_fan = speed
-            await self._async_fan(speed)
 
     async def _async_return_home(self) -> None:
         async with self._robot_lock:
@@ -1244,6 +1236,7 @@ class TidyRoomsEngine:
                     "start": _hm(p.start),
                     "end": _hm(p.end),
                     "forced": p.is_forced,
+                    "quiet_when_occupied": p.quiet,
                     "gap_hours": p.gap.total_seconds() / 3600 if p.gap else None,
                     "days": [WEEKDAYS[i] for i in sorted(p.days)] if p.days else None,
                     "status": pass_status.value,
@@ -1264,6 +1257,7 @@ class TidyRoomsEngine:
             "empty_since": _iso(st.empty_since),
             "proxy_active": st.proxy_active,
             "empty_minutes": cfg.empty_minutes,
+            "hold_until": _iso(st.hold_until),
             "passes": passes,
             "last_clean": _iso(st.last_clean),
             "last_result": room.last_result,

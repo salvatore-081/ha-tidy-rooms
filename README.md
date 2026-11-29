@@ -9,11 +9,11 @@ Instead of fixed schedules, each room has a **cleaning program**: the passes of 
 ## How it works
 
 - **One room at a time.** The robot gets a single room per job, so the plan can change between rooms.
-- **A program per room**: up to 6 passes, each with its work mode, fan speed, window ("not before" and deadline), days of the week, minimum gap since the last cleaning of the room, and whether it is forced at the deadline.
+- **A program per room**: up to 6 passes, each with its work mode, fan speed, window ("not before" and deadline), days of the week, minimum gap since the last cleaning of the room, whether it is forced at the deadline and whether it then uses the quiet fan speed when someone is in the room.
 - **Passes in order**: a pass waits for the earlier ones while their window is open or still to come. A pass whose window closes without a cleaning is skipped and does not block the next ones; when a later pass starts, the earlier ones still pending are skipped. If the minimum gap ends after the deadline, the pass is skipped.
 - **Empty rooms only**: a room is cleaned after its presence sensors have reported nobody for the configured minutes. Rooms without a sensor can use the sensors of other rooms instead ("free while someone is detected elsewhere"), or have no condition at all.
-- **Someone walks in**: the robot is sent back to the dock and the room stays due.
-- **Deadlines**: at the deadline a forced pass is cleaned even if the room is occupied, with the quiet fan speed, and the job is not interrupted; a pass that is not forced is skipped.
+- **A started room is finished**: presence is checked only before a job starts. While the robot cleans, the room's sensors are ignored, because mmWave radars can detect the robot itself: a job never stops and never changes fan speed because of presence. To stop it, use **Back to the dock** in the panel: the room is then left alone for a while (60 minutes by default, in the settings), even if it reads empty.
+- **Deadlines**: at the deadline a forced pass is cleaned even if the room is occupied, with the quiet fan speed unless the pass turns it off; a pass that is not forced is skipped.
 - **Do not disturb**: the robot never starts in these hours, not even for a forced pass; passes without a "not before" time start at their end.
 - **Wake-up check** (optional): on the days you choose (weekends, by default), cleaning starts only after someone has been detected for a while by the wake-up sensors, for example in the kitchen at breakfast.
 - **Robots that do not answer**: if the robot does not start within a few minutes, the command is sent again; after three attempts Tidy Rooms waits 15 minutes.
@@ -89,7 +89,7 @@ For each room (one device per room, in the room's area):
 
 | Entity | Description |
 |---|---|
-| `sensor.…_status` | `done`, `ready`, `cleaning`, `waiting_occupied`, `waiting_window`, `waiting_gap`, `waiting_quiet_hours` (do not disturb), `waiting_awake`, `waiting_robot`, `disabled`; attributes: passes done and planned today, next pass and when it can start, last result |
+| `sensor.…_status` | `done`, `ready`, `cleaning`, `waiting_occupied`, `waiting_window`, `waiting_gap`, `waiting_stopped` (stopped from the panel), `waiting_quiet_hours` (do not disturb), `waiting_awake`, `waiting_robot`, `disabled`; attributes: passes done and planned today, next pass and when it can start, last result |
 | `sensor.…_passes_today` | Passes of today's program done; attributes: `total`, `skipped` |
 | `sensor.…_last_cleaning` | When the room last got a pass of its program |
 | `switch.…_automatic_cleaning` | Skips the room |

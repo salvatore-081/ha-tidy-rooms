@@ -46,11 +46,13 @@
           "normal_fan_speed": "Puissance des passages sans puissance propre",
           "quiet_fan_speed": "Puissance d'aspiration avec quelqu'un dans la pièce",
           "restore_settings": "Rétablir les réglages du robot après chaque tâche",
+          "stop_pause_minutes": "Minutes avant de nettoyer à nouveau une pièce arrêtée depuis le panneau",
           "min_battery": "Batterie minimale pour démarrer"
         },
         "data_description": {
           "quiet_fan_speed": "Utilisée seulement quand une pièce doit être nettoyée après son heure limite alors que quelqu'un s'y trouve.",
-          "restore_settings": "À la fin des tâches de Tidy Rooms, le robot retrouve le mode de travail et la puissance qu'il avait avant (sinon un nettoyage lancé depuis son app en hériterait). Un réglage modifié par quelqu'un d'autre entre-temps reste tel quel."
+          "restore_settings": "À la fin des tâches de Tidy Rooms, le robot retrouve le mode de travail et la puissance qu'il avait avant (sinon un nettoyage lancé depuis son app en hériterait). Un réglage modifié par quelqu'un d'autre entre-temps reste tel quel.",
+          "stop_pause_minutes": "Après Retour à la base, la pièce est laissée tranquille pendant ce temps, même si elle semble vide. 0 : à nouveau due tout de suite."
         },
         "description": "Chaque menu propose toutes les options du robot. Chaque passage du programme d'une pièce peut utiliser sa propre puissance."
       }
@@ -133,6 +135,7 @@
           "done": "Terminé pour aujourd'hui",
           "waiting_window": "Prochain passage plus tard (créneau)",
           "waiting_gap": "Prochain passage plus tard",
+          "waiting_stopped": "Arrêtée depuis le panneau",
           "waiting_occupied": "En attente que la pièce soit vide",
           "waiting_quiet_hours": "Ne pas déranger",
           "waiting_awake": "En attente du réveil",

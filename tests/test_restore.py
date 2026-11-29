@@ -12,7 +12,7 @@ from homeassistant.helpers import area_registry as ar
 
 from custom_components.tidy_rooms.const import CONF_JOB_ENTITY, CONF_RESTORE_SETTINGS
 
-from .test_init import MODE, SENSOR, VACUUM, advance, make
+from .test_init import MODE, VACUUM, advance, make
 
 MODES = {"options": ["vacuum", "mop_after_vacuum", "mop"]}
 SPEEDS = ["quiet", "normal", "max"]
@@ -125,7 +125,7 @@ async def test_waits_for_a_job_started_elsewhere(
     assert len(calls["mode"]) == count
 
 
-async def test_after_an_interruption_restore_follows_return_home(
+async def test_after_a_stop_restore_follows_return_home(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     order: list[str] = []
@@ -134,9 +134,9 @@ async def test_after_an_interruption_restore_follows_return_home(
     def record(event: Event) -> None:
         order.append(f"{event.data['domain']}.{event.data['service']}")
 
-    _, _ = await start(hass, freezer)
+    entry, _ = await start(hass, freezer)
     hass.bus.async_listen(EVENT_CALL_SERVICE, record)
-    hass.states.async_set(SENSOR, "on")  # someone walks in
+    await entry.runtime_data.async_stop_job()  # back to the dock from the panel
     await hass.async_block_till_done()
     robot(hass, "returning", "normal")
     await advance(hass, freezer, 1)

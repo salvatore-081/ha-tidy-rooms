@@ -29,6 +29,8 @@ CONF_FINISHED_EVENT: Final = "finished_event"
 CONF_JOB_ENTITY: Final = "job_entity"
 # Put the robot's work mode and fan speed back after Tidy Rooms' jobs
 CONF_RESTORE_SETTINGS: Final = "restore_settings"
+# Minutes a room is left alone after its job is stopped from the panel
+CONF_STOP_PAUSE: Final = "stop_pause_minutes"
 # Room priority, as a list of subentry ids (set from the panel)
 CONF_ROOM_ORDER: Final = "room_order"
 
@@ -47,6 +49,8 @@ CONF_FAN_SPEED: Final = "fan_speed"
 CONF_START: Final = "start"
 CONF_END: Final = "end"
 CONF_FORCED: Final = "forced"
+# Forced at the deadline with someone in the room: use the quiet fan speed
+CONF_QUIET_OCCUPIED: Final = "quiet_when_occupied"
 CONF_GAP_HOURS: Final = "gap_hours"
 CONF_DAYS: Final = "days"
 MAX_PASSES: Final = 6
@@ -70,6 +74,7 @@ DEFAULT_WAKE_MINUTES: Final = 15
 DEFAULT_START_TIMEOUT: Final = 3  # minutes before retrying a start
 DEFAULT_JOB_DONE_DELAY: Final = 5  # minutes docked before a job counts as done
 DEFAULT_EMPTY_MINUTES: Final = 10
+DEFAULT_STOP_PAUSE: Final = 60
 
 WEEKDAYS: Final = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 

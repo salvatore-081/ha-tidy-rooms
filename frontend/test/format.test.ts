@@ -68,6 +68,11 @@ describe("room texts", () => {
     expect(waitText(r, snapshot(), ctx)).toBe("Prossima passata dalle 16:00 (distanza minima).");
   });
 
+  it("explains a room stopped from the panel", () => {
+    const r = room({ status: "waiting_stopped", hold_until: "2026-01-12T11:00:00+01:00" });
+    expect(waitText(r, snapshot(), ctx)).toBe("Fermata dal pannello: non prima delle 11:00.");
+  });
+
   it("does not promise a start while automatic cleaning is paused", () => {
     expect(waitText(room({ status: "ready" }), snapshot(), ctx)).toBe(
       "Libera e da pulire: il robot parte a breve.",

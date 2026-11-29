@@ -133,6 +133,7 @@ export const statusIcon = (room: RoomSnapshot): string => {
     done: "mdi:check-circle-outline",
     waiting_window: "mdi:clock-start",
     waiting_gap: "mdi:timer-sand",
+    waiting_stopped: "mdi:hand-back-left-outline",
     waiting_occupied: "mdi:account-clock-outline",
     waiting_quiet_hours: "mdi:weather-night",
     waiting_awake: "mdi:sleep",
@@ -203,6 +204,8 @@ export const waitText = (room: RoomSnapshot, snap: LoadedSnapshot, ctx: FormatCo
       return t("wait.window", { time: formatTime(ol.not_before ?? ol.earliest, ctx) });
     case "waiting_gap":
       return t("wait.gap", { time: formatTime(ol.not_before ?? ol.earliest, ctx) });
+    case "waiting_stopped":
+      return t("wait.stopped", { time: formatTime(room.hold_until, ctx) });
     case "waiting_quiet_hours":
       return t("wait.quiet_hours", { time: formatClock(snap.quiet_end, ctx) });
     case "waiting_awake":

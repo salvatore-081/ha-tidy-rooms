@@ -36,10 +36,12 @@ from .const import (
     CONF_PROXY_SENSORS,
     CONF_QUIET_END,
     CONF_QUIET_FAN_SPEED,
+    CONF_QUIET_OCCUPIED,
     CONF_QUIET_START,
     CONF_RESTORE_SETTINGS,
     CONF_START,
     CONF_START_TIMEOUT,
+    CONF_STOP_PAUSE,
     CONF_VACUUM,
     CONF_WAKE_DAYS,
     CONF_WAKE_MINUTES,
@@ -47,6 +49,7 @@ from .const import (
     CONF_WORK_MODE,
     CONF_WORK_MODE_ENTITY,
     DEFAULT_EMPTY_MINUTES,
+    DEFAULT_STOP_PAUSE,
     MAX_PASSES,
     SUBENTRY_ROOM,
     WEEKDAYS,
@@ -58,7 +61,7 @@ OCCUPANCY_SELECTOR = selector.EntitySelector(
 )
 
 ROOM_DEFAULTS: dict[str, Any] = {CONF_EMPTY_MINUTES: DEFAULT_EMPTY_MINUTES}
-PASS_DEFAULTS: dict[str, Any] = {CONF_FORCED: True}
+PASS_DEFAULTS: dict[str, Any] = {CONF_FORCED: True, CONF_QUIET_OCCUPIED: True}
 
 # Settings of the panel, by section. The options flow shows the first three
 # in its first step and "robot" in the second (its choices depend on them).
@@ -197,6 +200,7 @@ def pass_schema(
             vol.Optional(CONF_START): selector.TimeSelector(),
             vol.Optional(CONF_END): selector.TimeSelector(),
             vol.Required(CONF_FORCED): selector.BooleanSelector(),
+            vol.Optional(CONF_QUIET_OCCUPIED, default=True): selector.BooleanSelector(),
             vol.Optional(CONF_GAP_HOURS): selector.NumberSelector(
                 selector.NumberSelectorConfig(
                     min=0,
@@ -346,6 +350,9 @@ def settings_sections(
     robot[vol.Optional(CONF_RESTORE_SETTINGS, default=False)] = (
         selector.BooleanSelector()
     )
+    robot[vol.Required(CONF_STOP_PAUSE, default=DEFAULT_STOP_PAUSE)] = minutes_selector(
+        240
+    )
     sections[SECTION_ROBOT] = vol.Schema(robot)
     return sections
 
@@ -368,4 +375,5 @@ def settings_keys() -> set[str]:
         CONF_NORMAL_FAN_SPEED,
         CONF_QUIET_FAN_SPEED,
         CONF_RESTORE_SETTINGS,
+        CONF_STOP_PAUSE,
     }

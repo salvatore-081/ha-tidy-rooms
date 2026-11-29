@@ -27,6 +27,7 @@ from .const import (
     CONF_FORCED,
     CONF_GAP_HOURS,
     CONF_PASS_ID,
+    CONF_QUIET_OCCUPIED,
     CONF_START,
     CONF_WORK_MODE,
     WEEKDAYS,
@@ -40,6 +41,7 @@ class RoomStatus(StrEnum):
     DONE = "done"  # no pass left today (done, skipped or not today)
     WAITING_WINDOW = "waiting_window"  # next pass not before its start time
     WAITING_GAP = "waiting_gap"  # next pass due later (minimum gap)
+    WAITING_STOPPED = "waiting_stopped"  # job stopped from the panel: left alone
     WAITING_OCCUPIED = "waiting_occupied"  # due, but someone is there
     WAITING_QUIET_HOURS = "waiting_quiet_hours"
     WAITING_AWAKE = "waiting_awake"  # due, household not up yet
@@ -70,6 +72,8 @@ class PassConfig:
     forced: bool = True  # cleaned at the deadline even if the room is occupied
     gap: timedelta | None = None  # since the last pass done in the room
     days: frozenset[int] | None = None  # weekdays (0 = Monday); None: every day
+    # Forced with someone in the room when it starts: the quiet fan speed.
+    quiet: bool = True
 
     def applies(self, day: date) -> bool:
         """Return True if the pass is planned on `day`."""
@@ -100,6 +104,7 @@ def pass_from_data(data: dict[str, Any]) -> PassConfig:
         days=frozenset(WEEKDAYS.index(d) for d in days if d in WEEKDAYS)
         if days
         else None,
+        quiet=bool(data.get(CONF_QUIET_OCCUPIED, True)),
     )
 
 
@@ -144,6 +149,8 @@ class RoomState:
     done_today: list[PassDone] = field(default_factory=list)
     # The last pass of the program done in the room (today or before).
     last_clean: datetime | None = None
+    # A job stopped from the panel: the room is left alone until then.
+    hold_until: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -340,6 +347,9 @@ def plan(
             result.statuses[cfg.room_id] = RoomStatus.DONE
             continue
         p = cfg.passes[i]
+        if st.hold_until is not None and now < st.hold_until:
+            result.statuses[cfg.room_id] = RoomStatus.WAITING_STOPPED
+            continue
         if p.start is not None and now.time() < p.start:
             result.statuses[cfg.room_id] = RoomStatus.WAITING_WINDOW
             continue
@@ -377,7 +387,7 @@ def plan(
                     p.work_mode,
                     p.fan_speed,
                     forced=forced,
-                    quiet=forced and not free,
+                    quiet=forced and not free and p.quiet,
                 ),
             )
         )
@@ -386,20 +396,6 @@ def plan(
         candidates.sort(key=lambda c: c[0])
         result.decision = candidates[0][1]
     return result
-
-
-def should_interrupt(cfg: RoomConfig, st: RoomState, decision: Decision) -> bool:
-    """Return True if a running job must stop because someone came in.
-
-    Forced jobs never stop: they switch to the quiet fan speed instead.
-    """
-    if decision.forced:
-        return False
-    if cfg.occupancy_sensors:
-        return st.occupied is True
-    if cfg.proxy_sensors:
-        return not st.proxy_active
-    return False
 
 
 def manual_target(
@@ -431,6 +427,7 @@ class WaitReason(StrEnum):
 
     WINDOW = "window"  # start time of the pass
     GAP = "gap"  # minimum gap since the last pass
+    STOPPED = "stopped"  # job stopped from the panel: left alone for a while
     QUIET_HOURS = "quiet_hours"
     AWAKE = "awake"  # wake-up check, time unknown
     EMPTY = "empty"  # room empty, not for long enough yet
@@ -523,6 +520,8 @@ def outlook(
         start, reason = _at(now, p.start), WaitReason.WINDOW
     if (end := gap_end(now, p, st)) is not None and end > start:
         start, reason = end, WaitReason.GAP
+    if st.hold_until is not None and _local(now, st.hold_until) > start:
+        start, reason = _local(now, st.hold_until), WaitReason.STOPPED
     moved = _after_quiet(start, gcfg)
     if moved != start:
         start, reason = moved, WaitReason.QUIET_HOURS

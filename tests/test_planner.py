@@ -30,7 +30,6 @@ from custom_components.tidy_rooms.planner import (
     pass_from_data,
     pass_states,
     plan,
-    should_interrupt,
 )
 
 from . import planner_0_3_0 as old
@@ -290,6 +289,29 @@ def test_forced_but_empty_room_is_not_quiet() -> None:
     assert p.decision is not None and p.decision.forced and not p.decision.quiet
 
 
+def test_forced_and_occupied_without_quiet() -> None:
+    """The pass's option turns the quiet speed off: its own speed is kept."""
+    cfg = room(PassConfig("a", fan_speed="max", end=time(12), quiet=False))
+    p = plan(at(12, 5), G, [(cfg, RoomState(occupied=True))], READY)
+    assert p.decision is not None and p.decision.forced and not p.decision.quiet
+    assert pass_from_data({"id": "a", "quiet_when_occupied": False}).quiet is False
+    assert pass_from_data({"id": "a"}).quiet is True  # saved before the option
+
+
+def test_room_on_hold_after_a_stop() -> None:
+    """A room stopped from the panel waits, even when forced, until the hold ends."""
+    cfg = room(PassConfig("a", end=time(12)))
+    now = at(12, 5)
+    held = empty_for(30, now, hold_until=at(12, 30))
+    p = plan(now, G, [(cfg, held)], READY)
+    assert p.decision is None
+    assert p.statuses["living"] is RoomStatus.WAITING_STOPPED
+    ol = outlook(now, G, cfg, held)
+    assert ol.earliest == at(12, 30) and ol.reason is WaitReason.STOPPED
+    p = plan(at(12, 30), G, [(cfg, held)], READY)
+    assert p.decision is not None and p.decision.pass_id == "a"
+
+
 def test_window_start_and_gap() -> None:
     cfg = room(
         PassConfig("a", start=time(9), end=time(12)),
@@ -394,15 +416,6 @@ def test_priority_forced_then_deadline_then_longest_wait_then_order() -> None:
     assert plan(now, G, [(b, new_st), (a, old_st)], READY).decision.room_id == "a"  # type: ignore[union-attr]
     same = [(b, empty_for(60, now)), (a, empty_for(60, now))]
     assert plan(now, G, same, READY).decision.room_id == "b"  # type: ignore[union-attr]
-
-
-def test_should_interrupt() -> None:
-    cfg = legacy_room()
-    normal = Decision("living", "full-1", None, None, forced=False, quiet=False)
-    forced = Decision("living", "full-1", None, None, forced=True, quiet=False)
-    assert should_interrupt(cfg, RoomState(occupied=True), normal)
-    assert not should_interrupt(cfg, RoomState(occupied=False), normal)
-    assert not should_interrupt(cfg, RoomState(occupied=True), forced)
 
 
 def test_manual_target() -> None:
