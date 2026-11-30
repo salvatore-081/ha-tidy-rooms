@@ -180,6 +180,8 @@
   "error.too_many_passes": "6 passages au maximum.",
   "error.end_before_start": "L'échéance doit être après le début.",
   "error.window_order": "Ordre incorrect : pour les passages des mêmes jours, les horaires doivent suivre l'ordre des passages. Déplacez le passage ou changez ses horaires.",
+  "error.deadline_in_dnd": "À l'échéance, Ne pas déranger a commencé : le robot ne peut pas partir et le passage forcé serait sauté. Choisissez une échéance plus tôt.",
+  "error.deadline_in_dnd_rooms": "Un passage forcé d'une pièce arrive à échéance pendant ces heures : le robot ne pourrait pas partir et le passage serait sauté. Déplacez d'abord son échéance.",
   "field.area": "Zone",
   "field.occupancy_sensors": "Capteurs de présence dans cette pièce",
   "field.proxy_sensors": "Capteurs de présence dans d'autres pièces",
@@ -282,5 +284,6 @@
   "program.move_down": "Descendre le passage {n}",
   "program.remove": "Supprimer le passage {n}",
   "program.remove_title": "Supprimer le passage {n} ?",
-  "program.window_in_dnd": "Le créneau tombe entièrement dans les heures ne pas déranger : ce passage ne sera jamais fait."
+  "program.window_in_dnd": "Le créneau tombe entièrement dans les heures ne pas déranger : ce passage ne sera jamais fait.",
+  "program.deadline_in_dnd": "L'échéance tombe dans Ne pas déranger : le robot ne part pas à cette heure, ce passage forcé serait donc sauté. Choisissez une échéance plus tôt."
 }

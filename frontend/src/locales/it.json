@@ -180,6 +180,8 @@
   "error.too_many_passes": "Al massimo 6 passate.",
   "error.end_before_start": "La scadenza deve venire dopo l'inizio.",
   "error.window_order": "Fuori ordine: per le passate negli stessi giorni, gli orari devono seguire l'ordine delle passate. Sposta la passata o cambia i suoi orari.",
+  "error.deadline_in_dnd": "Alla scadenza il non disturbare è già iniziato: il robot non può partire e la passata forzata verrebbe saltata. Scegli una scadenza prima.",
+  "error.deadline_in_dnd_rooms": "Una passata forzata di una stanza scade dentro queste ore: il robot non potrebbe partire e la passata verrebbe saltata. Sposta prima la sua scadenza.",
   "field.area": "Area",
   "field.occupancy_sensors": "Sensori di presenza della stanza",
   "field.proxy_sensors": "Sensori di presenza di altre stanze",
@@ -282,5 +284,6 @@
   "program.move_down": "Sposta giù la passata {n}",
   "program.remove": "Rimuovi la passata {n}",
   "program.remove_title": "Rimuovere la passata {n}?",
-  "program.window_in_dnd": "La finestra cade tutta nelle ore di non disturbare: questa passata non si farà mai."
+  "program.window_in_dnd": "La finestra cade tutta nelle ore di non disturbare: questa passata non si farà mai.",
+  "program.deadline_in_dnd": "La scadenza cade nel non disturbare: a quell'ora il robot non parte, quindi questa passata forzata verrebbe saltata. Scegli una scadenza prima."
 }

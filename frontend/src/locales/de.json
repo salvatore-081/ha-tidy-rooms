@@ -180,6 +180,8 @@
   "error.too_many_passes": "Höchstens 6 Durchgänge.",
   "error.end_before_start": "Die Frist muss nach dem Beginn liegen.",
   "error.window_order": "Falsche Reihenfolge: Bei Durchgängen an denselben Tagen müssen die Zeiten der Reihenfolge der Durchgänge folgen. Verschiebe den Durchgang oder ändere seine Zeiten.",
+  "error.deadline_in_dnd": "Zur Frist hat Bitte nicht stören schon begonnen: Der Roboter kann nicht starten, der erzwungene Durchgang würde übersprungen. Wähle eine frühere Frist.",
+  "error.deadline_in_dnd_rooms": "Ein erzwungener Durchgang eines Raums wird in diesen Stunden fällig: Der Roboter könnte nicht starten, der Durchgang würde übersprungen. Verschiebe zuerst seine Frist.",
   "field.area": "Bereich",
   "field.occupancy_sensors": "Anwesenheitssensoren in diesem Raum",
   "field.proxy_sensors": "Anwesenheitssensoren in anderen Räumen",
@@ -282,5 +284,6 @@
   "program.move_down": "Durchgang {n} nach unten",
   "program.remove": "Durchgang {n} entfernen",
   "program.remove_title": "Durchgang {n} entfernen?",
-  "program.window_in_dnd": "Das Zeitfenster liegt ganz in der Nicht-stören-Zeit: Dieser Durchgang wird nie gereinigt."
+  "program.window_in_dnd": "Das Zeitfenster liegt ganz in der Nicht-stören-Zeit: Dieser Durchgang wird nie gereinigt.",
+  "program.deadline_in_dnd": "Die Frist liegt in Bitte nicht stören: Dann startet der Roboter nicht, dieser erzwungene Durchgang würde übersprungen. Wähle eine frühere Frist."
 }

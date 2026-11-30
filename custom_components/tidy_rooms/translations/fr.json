@@ -62,6 +62,9 @@
         },
         "description": "Chaque menu propose toutes les options du robot. Chaque passage du programme d'une pièce peut utiliser sa propre puissance."
       }
+    },
+    "error": {
+      "deadline_in_dnd_rooms": "Un passage forcé d'une pièce arrive à échéance pendant ces heures : le robot ne pourrait pas partir et le passage serait sauté. Déplacez d'abord son échéance."
     }
   },
   "config_subentries": {

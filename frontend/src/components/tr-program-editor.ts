@@ -41,7 +41,6 @@ export const windowInDnd = (
   return at >= end;
 };
 
-/** Times without seconds: a pass works to the minute. */
 /** Which work modes mop and which vacuum (from the integration). */
 export interface ModeKinds {
   mop: string[];
@@ -69,6 +68,22 @@ export const fieldsForMode = (
   );
 };
 
+/**
+ * True if a forced pass falls due inside do not disturb, its start included:
+ * the robot never starts there, so the pass would be skipped, not cleaned.
+ */
+export const deadlineInDnd = (
+  p: PassData,
+  quietStart: string | null,
+  quietEnd: string | null,
+): boolean => {
+  if (p.forced === false) return false;
+  const end = clockMinutes(p.end as string | undefined);
+  if (end === null || end === undefined) return false;
+  return quietRanges(quietStart, quietEnd).some(([a, b]) => a <= end && end < b);
+};
+
+/** Times without seconds: a pass works to the minute. */
 export const withoutSeconds = (schema: FormField[]): FormField[] =>
   schema.map((f) =>
     f.selector && "time" in f.selector
@@ -250,7 +265,11 @@ export class TrProgramEditor extends LitElement {
           ? html`<div class="warning" role="note">
               <ha-icon icon="mdi:alert-outline"></ha-icon>${t("program.window_in_dnd")}
             </div>`
-          : nothing
+          : deadlineInDnd(p, this.quietStart, this.quietEnd)
+            ? html`<div class="warning" role="note">
+                <ha-icon icon="mdi:alert-outline"></ha-icon>${t("program.deadline_in_dnd")}
+              </div>`
+            : nothing
       }
       <div class="body">
         <ha-form

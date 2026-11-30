@@ -47,6 +47,7 @@ from .schema import (
     merge_room,
     room_schema,
     room_title,
+    rooms_with_deadline_in_dnd,
     settings_sections,
     validate_room,
 )
@@ -118,9 +119,17 @@ class TidyRoomsOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Schedule and general settings."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._data = dict(user_input)
-            return await self.async_step_robot()
+            if rooms_with_deadline_in_dnd(
+                self.config_entry,
+                user_input.get(CONF_QUIET_START),
+                user_input.get(CONF_QUIET_END),
+            ):
+                errors[CONF_QUIET_START] = "deadline_in_dnd_rooms"
+            else:
+                self._data = dict(user_input)
+                return await self.async_step_robot()
 
         sections = settings_sections(self.hass, self.config_entry, None)
         schema = vol.Schema(
@@ -133,8 +142,9 @@ class TidyRoomsOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                schema, self.config_entry.options
+                schema, user_input or self.config_entry.options
             ),
+            errors=errors,
         )
 
     async def async_step_robot(

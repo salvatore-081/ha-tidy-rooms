@@ -180,6 +180,8 @@
   "error.too_many_passes": "Como máximo 6 pasadas.",
   "error.end_before_start": "El límite debe ser posterior al inicio.",
   "error.window_order": "Fuera de orden: en las pasadas de los mismos días, los horarios deben seguir el orden de las pasadas. Mueve la pasada o cambia sus horarios.",
+  "error.deadline_in_dnd": "A la hora límite ya empezó No molestar: el robot no puede salir y la pasada forzada se saltaría. Elige una hora límite anterior.",
+  "error.deadline_in_dnd_rooms": "Una pasada forzada de una habitación vence dentro de estas horas: el robot no podría salir y la pasada se saltaría. Mueve antes su hora límite.",
   "field.area": "Área",
   "field.occupancy_sensors": "Sensores de presencia en esta habitación",
   "field.proxy_sensors": "Sensores de presencia en otras habitaciones",
@@ -282,5 +284,6 @@
   "program.move_down": "Bajar la pasada {n}",
   "program.remove": "Quitar la pasada {n}",
   "program.remove_title": "¿Quitar la pasada {n}?",
-  "program.window_in_dnd": "La franja cae entera en las horas de no molestar: esta pasada no se hará nunca."
+  "program.window_in_dnd": "La franja cae entera en las horas de no molestar: esta pasada no se hará nunca.",
+  "program.deadline_in_dnd": "La hora límite cae en No molestar: a esa hora el robot no sale, así que esta pasada forzada se saltaría. Elige una hora límite anterior."
 }

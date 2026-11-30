@@ -62,6 +62,9 @@
         },
         "description": "Cada menú ofrece todas las opciones del robot. Cada pasada del programa de una habitación puede usar su propia potencia."
       }
+    },
+    "error": {
+      "deadline_in_dnd_rooms": "Una pasada forzada de una habitación vence dentro de estas horas: el robot no podría salir y la pasada se saltaría. Mueve antes su hora límite."
     }
   },
   "config_subentries": {

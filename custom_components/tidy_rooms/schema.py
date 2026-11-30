@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
+from datetime import time
 from typing import Any
 
 import voluptuous as vol
@@ -60,6 +62,7 @@ from .const import (
 )
 from .legacy import new_pass_id
 from .modes import ModeKinds
+from .planner import in_window
 
 OCCUPANCY_SELECTOR = selector.EntitySelector(
     selector.EntitySelectorConfig(domain=BINARY_SENSOR_DOMAIN, multiple=True)
@@ -267,6 +270,43 @@ def _minutes(value: str | None) -> int | None:
     return hour * 60 + minute
 
 
+def deadline_in_dnd(pass_: Mapping[str, Any], quiet_start: Any, quiet_end: Any) -> bool:
+    """Whether a forced pass falls due inside do not disturb.
+
+    The robot never starts in those hours, not even for a forced pass: the
+    pass would be skipped instead of cleaned at its deadline. Its start
+    counts as inside (a deadline at 22:30 with do not disturb from 22:30).
+    """
+    if not pass_.get(CONF_FORCED, True) or not pass_.get(CONF_END):
+        return False
+    if not quiet_start or not quiet_end:
+        return False
+    return in_window(
+        time.fromisoformat(str(pass_[CONF_END])),
+        time.fromisoformat(str(quiet_start)),
+        time.fromisoformat(str(quiet_end)),
+    )
+
+
+def rooms_with_deadline_in_dnd(
+    entry: ConfigEntry, quiet_start: Any, quiet_end: Any
+) -> list[str]:
+    """Rooms with a forced pass due inside these do not disturb hours."""
+    return [
+        sub.title
+        for sub in entry.subentries.values()
+        if sub.subentry_type == SUBENTRY_ROOM
+        and any(
+            deadline_in_dnd(p, quiet_start, quiet_end)
+            for p in _passes(sub.data.get(CONF_PASSES))
+        )
+    ]
+
+
+def _passes(raw: Any) -> Iterable[Mapping[str, Any]]:
+    return [p for p in raw or [] if isinstance(p, Mapping)]
+
+
 def validate_passes(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -317,6 +357,12 @@ def validate_passes(
         start, end = _minutes(data.get(CONF_START)), _minutes(data.get(CONF_END))
         if start is not None and end is not None and start >= end:
             errors[f"{CONF_PASSES}.{i}.{CONF_END}"] = "end_before_start"
+        elif deadline_in_dnd(
+            data,
+            entry.options.get(CONF_QUIET_START),
+            entry.options.get(CONF_QUIET_END),
+        ):
+            errors[f"{CONF_PASSES}.{i}.{CONF_END}"] = "deadline_in_dnd"
         passes.append({CONF_PASS_ID: pass_id, **data})
     if errors:
         return [], errors

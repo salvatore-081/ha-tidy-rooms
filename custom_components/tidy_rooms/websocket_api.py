@@ -22,6 +22,8 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_AREA,
     CONF_PASSES,
+    CONF_QUIET_END,
+    CONF_QUIET_START,
     CONF_ROOM_ORDER,
     CONF_VACUUM,
     CONF_WORK_MODE_ENTITY,
@@ -40,6 +42,7 @@ from .schema import (
     room_keys,
     room_schema,
     room_title,
+    rooms_with_deadline_in_dnd,
     settings_keys,
     settings_sections,
     validate_passes,
@@ -432,6 +435,13 @@ async def ws_settings_save(
         data = schema(msg["data"])
     except vol.Invalid as err:
         connection.send_result(msg["id"], {"errors": _field_errors(err)})
+        return
+    if rooms_with_deadline_in_dnd(
+        entry, data.get(CONF_QUIET_START), data.get(CONF_QUIET_END)
+    ):
+        connection.send_result(
+            msg["id"], {"errors": {CONF_QUIET_START: "deadline_in_dnd_rooms"}}
+        )
         return
     keys = settings_keys()
     options = {k: v for k, v in entry.options.items() if k not in keys}

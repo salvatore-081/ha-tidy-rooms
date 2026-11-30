@@ -180,6 +180,8 @@
   "error.too_many_passes": "At most 6 passes.",
   "error.end_before_start": "The deadline must be after the start.",
   "error.window_order": "Out of order: for passes on the same days, times must follow the order of the passes. Move the pass or change its times.",
+  "error.deadline_in_dnd": "At the deadline do not disturb has started: the robot cannot start, and the forced pass would be skipped. Choose an earlier deadline.",
+  "error.deadline_in_dnd_rooms": "A forced pass of a room falls due inside these hours: the robot could not start and the pass would be skipped. Move its deadline first.",
   "field.area": "Area",
   "field.occupancy_sensors": "Presence sensors in this room",
   "field.proxy_sensors": "Presence sensors in other rooms",
@@ -282,5 +284,6 @@
   "program.move_down": "Move pass {n} down",
   "program.remove": "Remove pass {n}",
   "program.remove_title": "Remove pass {n}?",
-  "program.window_in_dnd": "The window falls entirely within do not disturb: this pass will never be cleaned."
+  "program.window_in_dnd": "The window falls entirely within do not disturb: this pass will never be cleaned.",
+  "program.deadline_in_dnd": "Its deadline falls inside do not disturb: the robot cannot start then, so this forced pass would be skipped. Choose an earlier deadline."
 }
