@@ -29,6 +29,7 @@ from .const import (
     CONF_JOB_DONE_DELAY,
     CONF_JOB_ENTITY,
     CONF_MIN_BATTERY,
+    CONF_MOP_MODES,
     CONF_NORMAL_FAN_SPEED,
     CONF_OCCUPANCY_SENSORS,
     CONF_PASS_ID,
@@ -43,9 +44,12 @@ from .const import (
     CONF_START_TIMEOUT,
     CONF_STOP_PAUSE,
     CONF_VACUUM,
+    CONF_VACUUM_MODES,
     CONF_WAKE_DAYS,
     CONF_WAKE_MINUTES,
     CONF_WAKE_SENSORS,
+    CONF_WATER,
+    CONF_WATER_ENTITY,
     CONF_WORK_MODE,
     CONF_WORK_MODE_ENTITY,
     DEFAULT_EMPTY_MINUTES,
@@ -55,6 +59,7 @@ from .const import (
     WEEKDAYS,
 )
 from .legacy import new_pass_id
+from .modes import ModeKinds
 
 OCCUPANCY_SELECTOR = selector.EntitySelector(
     selector.EntitySelectorConfig(domain=BINARY_SENSOR_DOMAIN, multiple=True)
@@ -96,6 +101,40 @@ def fan_speeds(hass: HomeAssistant, entry: ConfigEntry) -> list[str]:
     """Fan speeds the robot offers (empty if it reports none or is missing)."""
     vacuum = hass.states.get(entry.data[CONF_VACUUM])
     return list(vacuum.attributes.get("fan_speed_list") or []) if vacuum else []
+
+
+def water_selector(
+    hass: HomeAssistant, water_entity: str | None
+) -> selector.Selector | None:
+    """The water amount of a pass: the number's range, or the select's options."""
+    if not water_entity:
+        return None
+    state = hass.states.get(water_entity)
+    reg = er.async_get(hass).async_get(water_entity)
+    attrs = {
+        **((reg.capabilities or {}) if reg else {}),
+        **(state.attributes if state else {}),
+    }
+    if water_entity.startswith("number."):
+        if attrs.get("min") is None or attrs.get("max") is None:
+            return None
+        return selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=attrs["min"],
+                max=attrs["max"],
+                step=attrs.get("step") or 1,
+                mode=selector.NumberSelectorMode.SLIDER,
+            )
+        )
+    options = list(attrs.get("options") or [])
+    return _dropdown(options) if options else None
+
+
+def mode_kinds(hass: HomeAssistant, entry: ConfigEntry) -> ModeKinds:
+    """Which work modes mop and which vacuum (settings, or guessed)."""
+    return ModeKinds(
+        work_modes(hass, entry.options.get(CONF_WORK_MODE_ENTITY)), entry.options
+    )
 
 
 def work_modes(hass: HomeAssistant, work_mode_entity: str | None) -> list[str]:
@@ -194,6 +233,8 @@ def pass_schema(
         fields[vol.Optional(CONF_WORK_MODE)] = _dropdown(modes)
     if speeds := choices(fan_speeds(hass, entry), CONF_FAN_SPEED):
         fields[vol.Optional(CONF_FAN_SPEED)] = _dropdown(speeds)
+    if water := water_selector(hass, entry.options.get(CONF_WATER_ENTITY)):
+        fields[vol.Optional(CONF_WATER)] = water
     return vol.Schema(
         {
             **fields,
@@ -245,6 +286,7 @@ def validate_passes(
         return [], {CONF_PASSES: "too_many_passes"}
     schema = pass_schema(hass, entry, current)
     keys = {str(k) for k in schema.schema}
+    kinds = mode_kinds(hass, entry)
     known = {p.get(CONF_PASS_ID) for p in current}
     errors: dict[str, str] = {}
     passes: list[dict[str, Any]] = []
@@ -261,6 +303,13 @@ def validate_passes(
                 errors[f"{CONF_PASSES}.{i}.{field}"] = "invalid"
             continue
         data = {k: v for k, v in data.items() if v not in (None, "", [])}
+        # Only what the work mode uses: no fan speed when it only mops, no
+        # water when it only vacuums.
+        mode = data.get(CONF_WORK_MODE)
+        if not kinds.vacuums(mode):
+            data.pop(CONF_FAN_SPEED, None)
+        if not kinds.mops(mode):
+            data.pop(CONF_WATER, None)
         pass_id = item.get(CONF_PASS_ID)
         if pass_id not in known or pass_id in used:
             pass_id = new_pass_id()
@@ -320,6 +369,9 @@ def settings_sections(
                 vol.Optional(CONF_WORK_MODE_ENTITY): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain=SELECT_DOMAIN)
                 ),
+                vol.Optional(CONF_WATER_ENTITY): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain=["number", "select"])
+                ),
                 vol.Optional(CONF_BATTERY_ENTITY): selector.EntitySelector(
                     selector.EntitySelectorConfig(
                         domain=SENSOR_DOMAIN, device_class="battery"
@@ -347,6 +399,15 @@ def settings_sections(
     if speeds := fan_speeds(hass, entry):
         robot[vol.Optional(CONF_NORMAL_FAN_SPEED)] = _dropdown(speeds)
         robot[vol.Optional(CONF_QUIET_FAN_SPEED)] = _dropdown(speeds)
+    if modes := work_modes(hass, work_mode_entity):
+        guessed = ModeKinds(modes, {})
+        for key, default in (
+            (CONF_VACUUM_MODES, [m for m in modes if m in guessed.vacuum]),
+            (CONF_MOP_MODES, [m for m in modes if m in guessed.mop]),
+        ):
+            robot[vol.Optional(key, default=default)] = selector.SelectSelector(
+                selector.SelectSelectorConfig(options=modes, multiple=True)
+            )
     robot[vol.Optional(CONF_RESTORE_SETTINGS, default=False)] = (
         selector.BooleanSelector()
     )
@@ -376,4 +437,7 @@ def settings_keys() -> set[str]:
         CONF_QUIET_FAN_SPEED,
         CONF_RESTORE_SETTINGS,
         CONF_STOP_PAUSE,
+        CONF_WATER_ENTITY,
+        CONF_VACUUM_MODES,
+        CONF_MOP_MODES,
     }

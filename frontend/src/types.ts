@@ -59,6 +59,7 @@ export interface PassSnapshot {
   end: string | null;
   forced: boolean;
   quiet_when_occupied: boolean;
+  water: number | string | null;
   gap_hours: number | null;
   days: Weekday[] | null;
   status: PassStatus;
@@ -183,6 +184,9 @@ export interface RoomForm {
   values: Record<string, unknown>;
   pass_schema: FormField[];
   pass_defaults: Record<string, unknown>;
+  /** Work modes that mop (the water applies) and that vacuum (the fan speed applies). */
+  mop_modes: string[];
+  vacuum_modes: string[];
   passes: PassData[];
   max_passes: number;
 }

@@ -24,6 +24,7 @@
           "wake_minutes": "Minuten Anwesenheit, um als wach zu gelten",
           "wake_days": "Tage mit Aufwach-Prüfung",
           "work_mode_entity": "Auswahl des Arbeitsmodus (optional)",
+          "water_entity": "Entität der Wassermenge",
           "start_timeout": "Minuten Wartezeit auf den Start vor einem neuen Versuch",
           "job_done_delay": "Minuten in der Station, bis ein Auftrag als erledigt gilt",
           "battery_entity": "Akkusensor (optional)",
@@ -37,7 +38,8 @@
           "job_done_delay": "Nur ohne Sensor „Reinigung läuft“ verwendet. Roboter, die den Wischmopp waschen, kehren während eines Auftrags zur Station zurück: Der Auftrag gilt erst als erledigt, wenn der Roboter so lange in der Station bleibt. Auch eine Rückkehr zum Laden zählt als Ende.",
           "battery_entity": "Für Roboter, die den Akkustand in einem eigenen Sensor melden.",
           "finished_event": "Eine Ereignis-Entität des Roboters, die am Ende eines Auftrags auslöst. Die Typen finished und finished_with_warnings markieren den Auftrag sofort als erledigt, andere Typen als abgebrochen.",
-          "job_entity": "Ein binärer Sensor des Roboters, der vom Anfang bis zum Ende einer Reinigung an ist, auch wenn der Roboter mittendrin in der Station ist. Wenn gesetzt, bestimmt er, wann ein Auftrag beendet ist, und ein anderswo gestarteter Auftrag (App, Zeitplan) hält den Roboter beschäftigt."
+          "job_entity": "Ein binärer Sensor des Roboters, der vom Anfang bis zum Ende einer Reinigung an ist, auch wenn der Roboter mittendrin in der Station ist. Wenn gesetzt, bestimmt er, wann ein Auftrag beendet ist, und ein anderswo gestarteter Auftrag (App, Zeitplan) hält den Roboter beschäftigt.",
+          "water_entity": "Eine number- oder select-Entität des Roboters: Jeder wischende Durchgang kann seine Wassermenge setzen."
         }
       },
       "robot": {
@@ -45,6 +47,8 @@
         "data": {
           "normal_fan_speed": "Saugstärke der Durchgänge ohne eigene",
           "quiet_fan_speed": "Saugstufe, wenn jemand im Raum ist",
+          "vacuum_modes": "Modi, die saugen",
+          "mop_modes": "Modi, die wischen",
           "restore_settings": "Einstellungen des Roboters nach jedem Auftrag zurücksetzen",
           "stop_pause_minutes": "Minuten, bevor ein im Panel gestoppter Raum erneut gereinigt wird",
           "min_battery": "Mindestakkustand zum Starten"
@@ -52,7 +56,9 @@
         "data_description": {
           "quiet_fan_speed": "Nur verwendet, wenn ein Raum nach seiner Frist gereinigt werden muss, während jemand da ist.",
           "restore_settings": "Am Ende der Aufträge von Tidy Rooms erhält der Roboter den Arbeitsmodus und die Saugstärke zurück, die er vorher hatte (sonst würde eine in seiner App gestartete Reinigung sie übernehmen). Eine zwischenzeitlich von jemand anderem geänderte Einstellung bleibt, wie sie ist.",
-          "stop_pause_minutes": "Nach „Zur Station“ bleibt der Raum so lange in Ruhe, auch wenn er leer ist. 0: sofort wieder fällig."
+          "stop_pause_minutes": "Nach „Zur Station“ bleibt der Raum so lange in Ruhe, auch wenn er leer ist. 0: sofort wieder fällig.",
+          "vacuum_modes": "Durchgänge mit diesen Modi haben eine Saugstufe. Ohne Auswahl: aus den Namen abgeleitet.",
+          "mop_modes": "Durchgänge mit diesen Modi haben eine Wassermenge. Ohne Auswahl: aus den Namen abgeleitet."
         },
         "description": "Jedes Menü bietet alle Optionen des Roboters. Jeder Durchgang im Programm eines Raums kann eine eigene Saugstärke verwenden."
       }

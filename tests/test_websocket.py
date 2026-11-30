@@ -325,6 +325,8 @@ async def test_settings(hass: HomeAssistant, freezer, hass_ws_client) -> None:
         "min_battery",
         "normal_fan_speed",
         "quiet_fan_speed",
+        "vacuum_modes",
+        "mop_modes",
         "restore_settings",
         "stop_pause_minutes",
     ]
@@ -339,7 +341,9 @@ async def test_settings(hass: HomeAssistant, freezer, hass_ws_client) -> None:
         form="settings",
         work_mode_entity=None,
     )
-    assert [f["name"] for f in res["result"]["sections"]["robot"]] == robot
+    assert [f["name"] for f in res["result"]["sections"]["robot"]] == [
+        f for f in robot if f not in ("vacuum_modes", "mop_modes")
+    ]
 
     engine = entry.runtime_data
     new = {**values, "min_battery": 40, "wake_minutes": 15}
@@ -677,7 +681,7 @@ def test_versions_match() -> None:
     frontend = json.loads((root / "frontend/package.json").read_text())
     lock = json.loads((root / "frontend/package-lock.json").read_text())
     project = (root / "pyproject.toml").read_text()
-    version = "0.5.1"
+    version = "0.6.0"
     assert manifest["version"] == frontend["version"] == version
     assert lock["version"] == lock["packages"][""]["version"] == version
     assert f'version = "{version}"' in project

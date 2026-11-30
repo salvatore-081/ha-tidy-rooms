@@ -29,6 +29,12 @@ CONF_FINISHED_EVENT: Final = "finished_event"
 CONF_JOB_ENTITY: Final = "job_entity"
 # Put the robot's work mode and fan speed back after Tidy Rooms' jobs
 CONF_RESTORE_SETTINGS: Final = "restore_settings"
+# Entity of the robot's water amount (number or select), set per pass
+CONF_WATER_ENTITY: Final = "water_entity"
+# Work modes that mop (water applies) and that vacuum (fan speed applies);
+# unset: guessed from the names of the modes (modes.py)
+CONF_MOP_MODES: Final = "mop_modes"
+CONF_VACUUM_MODES: Final = "vacuum_modes"
 # Minutes a room is left alone after its job is stopped from the panel
 CONF_STOP_PAUSE: Final = "stop_pause_minutes"
 # Room priority, as a list of subentry ids (set from the panel)
@@ -46,6 +52,7 @@ CONF_PASSES: Final = "passes"
 CONF_PASS_ID: Final = "id"
 CONF_WORK_MODE: Final = "work_mode"
 CONF_FAN_SPEED: Final = "fan_speed"
+CONF_WATER: Final = "water"
 CONF_START: Final = "start"
 CONF_END: Final = "end"
 CONF_FORCED: Final = "forced"

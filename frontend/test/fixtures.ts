@@ -13,6 +13,7 @@ export const pass = (over: Partial<PassSnapshot> = {}): PassSnapshot => ({
   end: null,
   forced: true,
   quiet_when_occupied: true,
+  water: null,
   gap_hours: null,
   days: null,
   status: "pending",

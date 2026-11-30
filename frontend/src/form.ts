@@ -37,7 +37,7 @@ export const splitErrors = (errors: Record<string, string> | undefined) => {
 };
 
 const FAN_FIELDS = ["fan_speed", "normal_fan_speed", "quiet_fan_speed"];
-const MODE_FIELDS = ["work_mode"];
+const MODE_FIELDS = ["work_mode", "vacuum_modes", "mop_modes"];
 
 /** The robot's own name of a fan speed ("max_plus" → "Max+"), as Home Assistant shows it. */
 export const fanSpeedLabel = (hass: HomeAssistant, vacuum: string, value: string): string => {

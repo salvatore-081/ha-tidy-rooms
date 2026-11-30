@@ -9,7 +9,7 @@ Instead of fixed schedules, each room has a **cleaning program**: the passes of 
 ## How it works
 
 - **One room at a time.** The robot gets a single room per job, so the plan can change between rooms.
-- **A program per room**: up to 6 passes, each with its work mode, fan speed, window ("not before" and deadline), days of the week, minimum gap since the last cleaning of the room, whether it is forced at the deadline and whether it then uses the quiet fan speed when someone is in the room.
+- **A program per room**: up to 6 passes, each with its work mode, fan speed, water amount, window ("not before" and deadline), days of the week, minimum gap since the last cleaning of the room, whether it is forced at the deadline and whether it then uses the quiet fan speed when someone is in the room.
 - **Passes in order**: a pass waits for the earlier ones while their window is open or still to come. A pass whose window closes without a cleaning is skipped and does not block the next ones; when a later pass starts, the earlier ones still pending are skipped. If the minimum gap ends after the deadline, the pass is skipped.
 - **Empty rooms only**: a room is cleaned after its presence sensors have reported nobody for the configured minutes. Rooms without a sensor can use the sensors of other rooms instead ("free while someone is detected elsewhere"), or have no condition at all.
 - **A started room is finished**: presence is checked only before a job starts. While the robot cleans, the room's sensors are ignored, because mmWave radars can detect the robot itself: a job never stops and never changes fan speed because of presence. To stop it, use **Back to the dock** in the panel: the room is then left alone for a while (60 minutes by default, in the settings), even if it reads empty.
@@ -17,7 +17,8 @@ Instead of fixed schedules, each room has a **cleaning program**: the passes of 
 - **Do not disturb**: the robot never starts in these hours, not even for a forced pass; passes without a "not before" time start at their end.
 - **Wake-up check** (optional): on the days you choose (weekends, by default), cleaning starts only after someone has been detected for a while by the wake-up sensors, for example in the kitchen at breakfast.
 - **Robots that do not answer**: if the robot does not start within a few minutes, the command is sent again; after three attempts Tidy Rooms waits 15 minutes.
-- **Robot settings put back** (optional): at the end of its jobs Tidy Rooms gives the robot back the work mode and fan speed it had before, so a cleaning started from the robot's app does not inherit them. A setting changed by someone else meanwhile is left alone.
+- **Only what the work mode uses**: a pass that only mops has no fan speed, one that only vacuums has no water amount; the panel shows only those fields and the robot gets only those values. Which work modes mop and which vacuum is guessed from their names (`mop`, `vac`…) and can be set in the settings.
+- **Robot settings put back** (optional): at the end of its jobs Tidy Rooms gives the robot back the work mode, fan speed and water amount it had before, so a cleaning started from the robot's app does not inherit them. A setting changed by someone else meanwhile is left alone.
 - **When a job is over**: best with a *cleaning job sensor*, a binary sensor of the robot that stays on for the whole job, also while the robot is back at the dock to empty the dustbin, wash the mop or recharge (for example the *Cleaning job* sensor of the patched Ecovacs integration for the T90 PRO OMNI). Without it, a job counts as done when the robot stays docked for a configurable time, which also treats a return to recharge as the end; a "job finished" event entity, if the robot has one, ends it right away.
 
 Priority when several rooms are due: forced passes (past the deadline) first, then the nearest deadline, then the room that has waited longest, then the room order.
@@ -69,7 +70,7 @@ Download `tidy_rooms.zip` from the latest release, unpack it into `config/custom
 ## Configuration
 
 1. **Settings → Devices & services → Add integration → Tidy Rooms**, then choose the robot vacuum.
-2. **Settings** in the panel for do not disturb, wake-up check and how to drive the robot: minimum battery, the work mode select entity (its options are offered to each pass), the fan speed of the passes without their own and the one used while someone is in the room. Each menu offers all the robot's options.
+2. **Settings** in the panel for do not disturb, wake-up check and how to drive the robot: minimum battery, the work mode select entity (its options are offered to each pass), the water amount entity (a number or select of the robot, offered to each pass that mops), which work modes vacuum and which mop, the fan speed of the passes without their own and the one used while someone is in the room. Each menu offers all the robot's options.
 3. In the **Tidy Rooms** panel, **Rooms → Add room** for each room: area, presence sensors and its cleaning program. A pass without a work mode leaves the robot's mode as it is; one without a fan speed uses the one of the settings. The quiet speed still wins when a pass is cleaned after its deadline while someone is there.
 
 Rooms and settings can also be managed from the integration page (**Add room**, **Configure**): both edit the same configuration, except the cleaning programs, which are edited in the panel (a room added there starts with an empty program).
@@ -97,7 +98,7 @@ For each room (one device per room, in the room's area):
 
 ## Custom clean action
 
-Some robot integrations expose area cleaning but the robot rejects the command. For these, each room can have a **custom clean action** that replaces `vacuum.clean_area`. Work mode and fan speed are still set by Tidy Rooms before the action runs. Available variables: `room`, `area_id`, `work_mode` (empty when the pass leaves the robot's mode as it is), `pass_id` (empty for a manual cleaning that does not count), `quiet`, `vacuum_entity`.
+Some robot integrations expose area cleaning but the robot rejects the command. For these, each room can have a **custom clean action** that replaces `vacuum.clean_area`. Work mode, water amount and fan speed are still set by Tidy Rooms before the action runs. Available variables: `room`, `area_id`, `work_mode` (empty when the pass leaves the robot's mode as it is), `water` (empty when not set), `pass_id` (empty for a manual cleaning that does not count), `quiet`, `vacuum_entity`.
 
 Example for Ecovacs robots that need `clean_V2` (room id `2` in the Ecovacs app map):
 

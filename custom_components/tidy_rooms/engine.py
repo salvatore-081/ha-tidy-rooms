@@ -72,6 +72,7 @@ from .const import (
     CONF_WAKE_DAYS,
     CONF_WAKE_MINUTES,
     CONF_WAKE_SENSORS,
+    CONF_WATER_ENTITY,
     CONF_WORK_MODE_ENTITY,
     DEFAULT_JOB_DONE_DELAY,
     DEFAULT_START_TIMEOUT,
@@ -87,6 +88,7 @@ from .const import (
 )
 from .history import JobHistory, JobRecord
 from .legacy import legacy_done, legacy_kind
+from .modes import ModeKinds
 from .planner import (
     Decision,
     GlobalConfig,
@@ -146,6 +148,7 @@ class Job:
             "pass_id": d.pass_id,
             "work_mode": d.work_mode,
             "fan_speed": d.fan_speed,
+            "water": d.water,
             "forced": d.forced,
             "quiet": d.quiet,
             "phase": self.phase.value,
@@ -174,6 +177,7 @@ class Job:
                     data.get("fan_speed"),
                     forced=bool(data["forced"]),
                     quiet=bool(data["quiet"]),
+                    water=data.get("water"),
                 ),
                 phase=JobPhase(data["phase"]),
                 started=started,
@@ -206,15 +210,17 @@ class Room:
 class RobotRestore:
     """The robot's settings before a series of jobs, to put back at the end.
 
-    `mode`/`fan` are the values to put back (None: nothing to restore);
-    `set_mode`/`set_fan` the last ones Tidy Rooms sent. A value that is
-    neither was changed by someone else: it is left alone.
+    `mode`/`fan`/`water` are the values to put back (None: nothing to
+    restore); `set_*` the last ones Tidy Rooms sent. A value that is neither
+    was changed by someone else: it is left alone.
     """
 
     mode: str | None
     fan: str | None
     set_mode: str | None = None
     set_fan: str | None = None
+    water: float | str | None = None
+    set_water: float | str | None = None
     pending: bool = False  # the series is over: restore when possible
     attempts: int = 0
     next_try: datetime | None = None
@@ -226,6 +232,8 @@ class RobotRestore:
             "fan": self.fan,
             "set_mode": self.set_mode,
             "set_fan": self.set_fan,
+            "water": self.water,
+            "set_water": self.set_water,
             "pending": self.pending,
             "attempts": self.attempts,
             "next_try": _iso(self.next_try),
@@ -240,6 +248,8 @@ class RobotRestore:
                 fan=data.get("fan"),
                 set_mode=data.get("set_mode"),
                 set_fan=data.get("set_fan"),
+                water=data.get("water"),
+                set_water=data.get("set_water"),
                 pending=bool(data.get("pending")),
                 attempts=int(data.get("attempts", 0)),
                 next_try=_dt(data.get("next_try")),
@@ -316,6 +326,8 @@ class TidyRoomsEngine:
         self.restore_settings = bool(opts.get(CONF_RESTORE_SETTINGS, False))
         self.normal_fan: str | None = opts.get(CONF_NORMAL_FAN_SPEED)
         self.quiet_fan: str | None = opts.get(CONF_QUIET_FAN_SPEED)
+        # The robot's water amount (number or select), set per pass.
+        self.water_entity: str | None = opts.get(CONF_WATER_ENTITY)
         # A room stopped from the panel is left alone for this long.
         self.stop_pause = timedelta(
             minutes=int(opts.get(CONF_STOP_PAUSE, DEFAULT_STOP_PAUSE))
@@ -899,6 +911,7 @@ class TidyRoomsEngine:
             target.fan_speed if target else None,
             forced=True,
             quiet=False,
+            water=target.water if target else None,
         )
         self._start_job(decision, now, manual=True)
         self._notify()
@@ -948,6 +961,28 @@ class TidyRoomsEngine:
             {ATTR_ENTITY_ID: self.vacuum_entity, ATTR_FAN_SPEED: speed},
         )
 
+    def mode_kinds(self) -> ModeKinds:
+        """Which of the robot's work modes mop and which vacuum."""
+        return ModeKinds(
+            work_modes(self.hass, self.work_mode_entity), self.entry.options
+        )
+
+    async def _async_water(self, value: float | str) -> None:
+        if self.water_entity is None:
+            return
+        if self.water_entity.startswith("number."):
+            await self._async_call(
+                "number",
+                "set_value",
+                {ATTR_ENTITY_ID: self.water_entity, "value": value},
+            )
+        else:
+            await self._async_call(
+                "select",
+                "select_option",
+                {ATTR_ENTITY_ID: self.water_entity, "option": str(value)},
+            )
+
     async def _async_mode(self, option: str) -> None:
         await self._async_call(
             "select",
@@ -974,9 +1009,18 @@ class TidyRoomsEngine:
             if restore is not None:
                 restore.set_mode = decision.work_mode
             await self._async_mode(decision.work_mode)
-        # Quiet (forced while someone is there) wins over the pass's own speed.
+        kinds = self.mode_kinds()
+        mode = decision.work_mode if self.work_mode_entity else None
+        if self.water_entity and decision.water is not None and kinds.mops(mode):
+            if restore is not None:
+                restore.set_water = decision.water
+            await self._async_water(decision.water)
+        # Quiet (forced while someone is there) wins over the pass's own speed;
+        # a work mode that only mops has no fan speed.
         speed = (
-            self.quiet_fan
+            None
+            if not kinds.vacuums(mode)
+            else self.quiet_fan
             if decision.quiet
             else (decision.fan_speed or self.normal_fan)
         )
@@ -993,6 +1037,7 @@ class TidyRoomsEngine:
                         "work_mode": decision.work_mode,
                         "pass_id": decision.pass_id,
                         "quiet": decision.quiet,
+                        "water": decision.water,
                         "vacuum_entity": self.vacuum_entity,
                     },
                     context=self._context,
@@ -1007,6 +1052,24 @@ class TidyRoomsEngine:
         )
 
     # --------------------------------------------------------------- restore
+
+    def _current_water(self) -> float | str | None:
+        """The robot's water amount now (None if unknown or not configured)."""
+        if not self.water_entity:
+            return None
+        state = self.hass.states.get(self.water_entity)
+        if state is None or state.state in _BAD:
+            return None
+        if self.water_entity.startswith("number."):
+            try:
+                return float(state.state)
+            except ValueError:
+                return None
+        return (
+            state.state
+            if state.state in (state.attributes.get("options") or [])
+            else None
+        )
 
     def _current_settings(self) -> tuple[str | None, str | None]:
         """The robot's work mode and fan speed now (None if unknown or invalid)."""
@@ -1039,8 +1102,9 @@ class TidyRoomsEngine:
             self.robot_restore.next_try = None
             return
         mode, fan = self._current_settings()
-        if mode is not None or fan is not None:
-            self.robot_restore = RobotRestore(mode, fan)
+        water = self._current_water()
+        if mode is not None or fan is not None or water is not None:
+            self.robot_restore = RobotRestore(mode, fan, water=water)
 
     def _check_restore(self, now: datetime) -> None:
         """Put the settings back, check that they took, retry a few times."""
@@ -1069,14 +1133,24 @@ class TidyRoomsEngine:
             if restore.fan is not None and fan != restore.fan and fan == restore.set_fan
             else None
         )
-        if todo_mode is None and todo_fan is None:
+        water = self._current_water()
+        todo_water = (
+            restore.water
+            if restore.water is not None
+            and water != restore.water
+            and water == restore.set_water
+            else None
+        )
+        if todo_mode is None and todo_fan is None and todo_water is None:
             self.robot_restore = None  # done, or nothing left that is ours
             self._save()
             return
         if restore.attempts >= RESTORE_ATTEMPTS:
             _LOGGER.warning(
                 "Could not put the robot's settings back (%s): giving up",
-                ", ".join(x for x in (todo_mode, todo_fan) if x),
+                ", ".join(
+                    str(x) for x in (todo_mode, todo_fan, todo_water) if x is not None
+                ),
             )
             self.robot_restore = None
             self._save()
@@ -1084,14 +1158,20 @@ class TidyRoomsEngine:
         restore.attempts += 1
         restore.next_try = now + RESTORE_RETRY
         self._save()
-        self.hass.async_create_task(self._async_send_restore(todo_mode, todo_fan))
+        self.hass.async_create_task(
+            self._async_send_restore(todo_mode, todo_fan, todo_water)
+        )
 
-    async def _async_send_restore(self, mode: str | None, fan: str | None) -> None:
+    async def _async_send_restore(
+        self, mode: str | None, fan: str | None, water: float | str | None = None
+    ) -> None:
         async with self._robot_lock:
             if self.job is not None:
                 return  # a job started meanwhile: it will restore at its end
             if mode is not None:
                 await self._async_mode(mode)
+            if water is not None:
+                await self._async_water(water)
             if fan is not None:
                 await self._async_fan(fan)
 
@@ -1237,6 +1317,7 @@ class TidyRoomsEngine:
                     "end": _hm(p.end),
                     "forced": p.is_forced,
                     "quiet_when_occupied": p.quiet,
+                    "water": p.water,
                     "gap_hours": p.gap.total_seconds() / 3600 if p.gap else None,
                     "days": [WEEKDAYS[i] for i in sorted(p.days)] if p.days else None,
                     "status": pass_status.value,

@@ -42,6 +42,33 @@ export const windowInDnd = (
 };
 
 /** Times without seconds: a pass works to the minute. */
+/** Which work modes mop and which vacuum (from the integration). */
+export interface ModeKinds {
+  mop: string[];
+  vacuum: string[];
+}
+
+/** Fields that only apply when the pass vacuums, or when it mops. */
+const VACUUM_FIELDS = ["fan_speed", "quiet_when_occupied"];
+const MOP_FIELDS = ["water"];
+
+/**
+ * The fields of one pass: no fan speed when its work mode only mops, no
+ * water when it only vacuums. A pass without a work mode gets them all.
+ */
+export const fieldsForMode = (
+  schema: FormField[],
+  mode: unknown,
+  kinds: ModeKinds | undefined,
+): FormField[] => {
+  if (!kinds || typeof mode !== "string" || !mode) return schema;
+  const vacuums = kinds.vacuum.includes(mode);
+  const mops = kinds.mop.includes(mode);
+  return schema.filter(
+    (f) => (vacuums || !VACUUM_FIELDS.includes(f.name)) && (mops || !MOP_FIELDS.includes(f.name)),
+  );
+};
+
 export const withoutSeconds = (schema: FormField[]): FormField[] =>
   schema.map((f) =>
     f.selector && "time" in f.selector
@@ -78,6 +105,7 @@ export class TrProgramEditor extends LitElement {
   @property({ attribute: false }) defaults: Record<string, unknown> = {};
   @property({ attribute: false }) errors: Record<string, string> = {};
   @property({ type: Number }) max = 6;
+  @property({ attribute: false }) modeKinds: ModeKinds | undefined;
   /** Do not disturb, to warn about windows that can never run. */
   @property({ attribute: false }) quietStart: string | null = null;
   @property({ attribute: false }) quietEnd: string | null = null;
@@ -228,7 +256,7 @@ export class TrProgramEditor extends LitElement {
         <ha-form
           .hass=${this.hass}
           .data=${p}
-          .schema=${withoutSeconds(this.schema)}
+          .schema=${withoutSeconds(fieldsForMode(this.schema, p.work_mode, this.modeKinds))}
           .error=${errors}
           .computeLabel=${cb.computeLabel}
           .computeHelper=${cb.computeHelper}

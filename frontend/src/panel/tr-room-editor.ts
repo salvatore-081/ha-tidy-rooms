@@ -5,6 +5,7 @@ import { LitElement, type PropertyValues, css, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 import "../components/tr-room-tile";
 import "../components/tr-program-editor";
+import type { ModeKinds } from "../components/tr-program-editor";
 import { deleteRoom, errorMessage, fetchHistory, fetchRoomForm, saveRoom } from "../api";
 import { confirmDialog } from "../components/tr-confirm";
 import { type FormatContext, formatDayTime, formatDuration, jobMode } from "../format";
@@ -40,6 +41,7 @@ export class TrRoomEditor extends LitElement {
   @state() private _passes: PassData[] = [];
   @state() private _passDefaults: Record<string, unknown> = {};
   @state() private _maxPasses = 6;
+  @state() private _modeKinds: ModeKinds | undefined;
   @state() private _errors: Record<string, string> = {};
   @state() private _loadError?: string;
   @state() private _saving = false;
@@ -202,6 +204,7 @@ export class TrRoomEditor extends LitElement {
       this._passes = form.passes.map((p) => ({ ...p }));
       this._passDefaults = form.pass_defaults;
       this._maxPasses = form.max_passes;
+      this._modeKinds = { mop: form.mop_modes, vacuum: form.vacuum_modes };
     } catch (err) {
       this._loadError = errorMessage(err);
     }
@@ -357,6 +360,7 @@ export class TrRoomEditor extends LitElement {
           .defaults=${this._passDefaults}
           .errors=${errors}
           .max=${this._maxPasses}
+          .modeKinds=${this._modeKinds}
           .quietStart=${s.quiet_start}
           .quietEnd=${s.quiet_end}
           .disabled=${this._saving}

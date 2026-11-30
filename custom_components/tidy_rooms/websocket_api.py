@@ -35,6 +35,7 @@ from .schema import (
     PASS_DEFAULTS,
     ROOM_DEFAULTS,
     merge_room,
+    mode_kinds,
     pass_schema,
     room_keys,
     room_schema,
@@ -252,6 +253,7 @@ async def ws_schema(
     if msg["form"] == "room":
         data = dict(_room(entry, msg["room_id"]).data) if "room_id" in msg else {}
         passes = list(data.pop(CONF_PASSES, []))
+        kinds = mode_kinds(hass, entry)
         connection.send_result(
             msg["id"],
             {
@@ -259,6 +261,9 @@ async def ws_schema(
                 "values": data or dict(ROOM_DEFAULTS),
                 "pass_schema": _serialize(pass_schema(hass, entry, passes)),
                 "pass_defaults": PASS_DEFAULTS,
+                # Which fields apply to a pass with each work mode.
+                "mop_modes": sorted(kinds.mop),
+                "vacuum_modes": sorted(kinds.vacuum),
                 "passes": passes,
                 "max_passes": MAX_PASSES,
             },

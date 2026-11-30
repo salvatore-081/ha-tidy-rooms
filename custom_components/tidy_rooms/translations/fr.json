@@ -24,6 +24,7 @@
           "wake_minutes": "Minutes de présence pour considérer le foyer réveillé",
           "wake_days": "Jours avec la vérification du réveil",
           "work_mode_entity": "Sélecteur du mode de travail (facultatif)",
+          "water_entity": "Entité de la quantité d'eau",
           "start_timeout": "Minutes d'attente du démarrage avant de réessayer",
           "job_done_delay": "Minutes sur la base avant de considérer la tâche terminée",
           "battery_entity": "Capteur de batterie (facultatif)",
@@ -37,7 +38,8 @@
           "job_done_delay": "Utilisé seulement sans capteur de nettoyage en cours. Les robots qui lavent la serpillière retournent à la base pendant une tâche : la tâche n'est terminée qu'après que le robot reste sur la base aussi longtemps. Un retour pour recharger compte aussi comme fin.",
           "battery_entity": "Pour les robots qui indiquent la batterie dans un capteur séparé.",
           "finished_event": "Une entité événement du robot déclenchée à la fin d'une tâche. Les types finished et finished_with_warnings marquent aussitôt la tâche comme terminée ; les autres types comme arrêtée.",
-          "job_entity": "Un capteur binaire du robot actif du début à la fin d'un nettoyage, même quand le robot est à la base au milieu de la tâche. S'il est défini, il décide quand une tâche est terminée, et une tâche lancée ailleurs (application, programmation) occupe le robot."
+          "job_entity": "Un capteur binaire du robot actif du début à la fin d'un nettoyage, même quand le robot est à la base au milieu de la tâche. S'il est défini, il décide quand une tâche est terminée, et une tâche lancée ailleurs (application, programmation) occupe le robot.",
+          "water_entity": "Une entité number ou select du robot : chaque passage qui lave peut régler sa quantité d'eau."
         }
       },
       "robot": {
@@ -45,6 +47,8 @@
         "data": {
           "normal_fan_speed": "Puissance des passages sans puissance propre",
           "quiet_fan_speed": "Puissance d'aspiration avec quelqu'un dans la pièce",
+          "vacuum_modes": "Modes qui aspirent",
+          "mop_modes": "Modes qui lavent",
           "restore_settings": "Rétablir les réglages du robot après chaque tâche",
           "stop_pause_minutes": "Minutes avant de nettoyer à nouveau une pièce arrêtée depuis le panneau",
           "min_battery": "Batterie minimale pour démarrer"
@@ -52,7 +56,9 @@
         "data_description": {
           "quiet_fan_speed": "Utilisée seulement quand une pièce doit être nettoyée après son heure limite alors que quelqu'un s'y trouve.",
           "restore_settings": "À la fin des tâches de Tidy Rooms, le robot retrouve le mode de travail et la puissance qu'il avait avant (sinon un nettoyage lancé depuis son app en hériterait). Un réglage modifié par quelqu'un d'autre entre-temps reste tel quel.",
-          "stop_pause_minutes": "Après Retour à la base, la pièce est laissée tranquille pendant ce temps, même si elle semble vide. 0 : à nouveau due tout de suite."
+          "stop_pause_minutes": "Après Retour à la base, la pièce est laissée tranquille pendant ce temps, même si elle semble vide. 0 : à nouveau due tout de suite.",
+          "vacuum_modes": "Les passages avec ces modes ont une puissance d'aspiration. Sans choix : déduits des noms.",
+          "mop_modes": "Les passages avec ces modes ont une quantité d'eau. Sans choix : déduits des noms."
         },
         "description": "Chaque menu propose toutes les options du robot. Chaque passage du programme d'une pièce peut utiliser sa propre puissance."
       }

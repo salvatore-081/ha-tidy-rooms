@@ -24,6 +24,7 @@
           "wake_minutes": "Minutos de presencia para considerar que estáis despiertos",
           "wake_days": "Días con la comprobación de despertar",
           "work_mode_entity": "Selector del modo de trabajo (opcional)",
+          "water_entity": "Entidad de la cantidad de agua",
           "start_timeout": "Minutos de espera al arranque antes de reintentar",
           "job_done_delay": "Minutos en la base antes de dar la tarea por terminada",
           "battery_entity": "Sensor de batería (opcional)",
@@ -37,7 +38,8 @@
           "job_done_delay": "Solo se usa sin el sensor de limpieza en curso. Los robots que lavan la mopa vuelven a la base durante una tarea: la tarea solo se da por terminada cuando el robot permanece en la base este tiempo. Una vuelta para recargar también cuenta como final.",
           "battery_entity": "Para robots que indican la batería en un sensor aparte.",
           "finished_event": "Una entidad de evento del robot que se dispara al terminar una tarea. Los tipos finished y finished_with_warnings marcan la tarea como hecha de inmediato; los demás tipos como detenida.",
-          "job_entity": "Un sensor binario del robot encendido desde el inicio hasta el final de una limpieza, también cuando el robot está en la base a mitad de la tarea. Si se define, decide cuándo termina una tarea, y una tarea iniciada en otro sitio (app, programación) mantiene ocupado el robot."
+          "job_entity": "Un sensor binario del robot encendido desde el inicio hasta el final de una limpieza, también cuando el robot está en la base a mitad de la tarea. Si se define, decide cuándo termina una tarea, y una tarea iniciada en otro sitio (app, programación) mantiene ocupado el robot.",
+          "water_entity": "Una entidad number o select del robot: cada pasada que friega puede fijar su cantidad de agua."
         }
       },
       "robot": {
@@ -45,6 +47,8 @@
         "data": {
           "normal_fan_speed": "Potencia de las pasadas sin una propia",
           "quiet_fan_speed": "Potencia de succión con alguien en la habitación",
+          "vacuum_modes": "Modos que aspiran",
+          "mop_modes": "Modos que friegan",
           "restore_settings": "Restablecer los ajustes del robot tras cada trabajo",
           "stop_pause_minutes": "Minutos antes de volver a limpiar una habitación detenida desde el panel",
           "min_battery": "Batería mínima para empezar"
@@ -52,7 +56,9 @@
         "data_description": {
           "quiet_fan_speed": "Solo se usa cuando una habitación debe limpiarse después de su hora límite mientras hay alguien.",
           "restore_settings": "Al terminar los trabajos de Tidy Rooms, el robot recupera el modo de trabajo y la potencia que tenía antes (si no, una limpieza iniciada desde su app los heredaría). Un ajuste cambiado por otra persona mientras tanto se deja como está.",
-          "stop_pause_minutes": "Tras Volver a la base, la habitación se deja tranquila durante este tiempo, aunque parezca vacía. 0: vuelve a estar pendiente enseguida."
+          "stop_pause_minutes": "Tras Volver a la base, la habitación se deja tranquila durante este tiempo, aunque parezca vacía. 0: vuelve a estar pendiente enseguida.",
+          "vacuum_modes": "Las pasadas con estos modos tienen potencia de aspiración. Sin elegir: se deducen de los nombres.",
+          "mop_modes": "Las pasadas con estos modos tienen cantidad de agua. Sin elegir: se deducen de los nombres."
         },
         "description": "Cada menú ofrece todas las opciones del robot. Cada pasada del programa de una habitación puede usar su propia potencia."
       }

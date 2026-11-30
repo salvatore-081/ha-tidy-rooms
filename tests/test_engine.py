@@ -147,7 +147,7 @@ async def test_manual_cleaning_counts_only_when_a_pass_matches(
     await engine.async_clean_now(ROOM, "mop", use_default=False)
     await hass.async_block_till_done()
     assert calls["mode"][-1].data["option"] == "mop"
-    assert calls["fan"][-1].data["fan_speed"] == "normal"
+    assert calls["fan"] == []  # mopping only: no fan speed
     assert engine.job is not None and engine.job.decision.pass_id is None
     hass.states.async_set(VACUUM, "cleaning")
     await advance(hass, freezer, 5)

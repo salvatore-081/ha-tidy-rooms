@@ -29,6 +29,7 @@ from .const import (
     CONF_PASS_ID,
     CONF_QUIET_OCCUPIED,
     CONF_START,
+    CONF_WATER,
     CONF_WORK_MODE,
     WEEKDAYS,
 )
@@ -74,6 +75,8 @@ class PassConfig:
     days: frozenset[int] | None = None  # weekdays (0 = Monday); None: every day
     # Forced with someone in the room when it starts: the quiet fan speed.
     quiet: bool = True
+    # Water amount (a number or an option of the robot); None: as it is.
+    water: float | str | None = None
 
     def applies(self, day: date) -> bool:
         """Return True if the pass is planned on `day`."""
@@ -105,6 +108,7 @@ def pass_from_data(data: dict[str, Any]) -> PassConfig:
         if days
         else None,
         quiet=bool(data.get(CONF_QUIET_OCCUPIED, True)),
+        water=data.get(CONF_WATER),
     )
 
 
@@ -181,6 +185,7 @@ class Decision:
     fan_speed: str | None
     forced: bool  # deadline passed (or started by hand): clean even if occupied
     quiet: bool  # use the quiet fan speed
+    water: float | str | None = None  # None: leave the robot's water amount
 
 
 @dataclass(slots=True)
@@ -388,6 +393,7 @@ def plan(
                     p.fan_speed,
                     forced=forced,
                     quiet=forced and not free and p.quiet,
+                    water=p.water,
                 ),
             )
         )
