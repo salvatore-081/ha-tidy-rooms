@@ -285,5 +285,8 @@
   "program.remove": "Supprimer le passage {n}",
   "program.remove_title": "Supprimer le passage {n} ?",
   "program.window_in_dnd": "Le créneau tombe entièrement dans les heures ne pas déranger : ce passage ne sera jamais fait.",
-  "program.deadline_in_dnd": "L'échéance tombe dans Ne pas déranger : le robot ne part pas à cette heure, ce passage forcé serait donc sauté. Choisissez une échéance plus tôt."
+  "program.deadline_in_dnd": "L'échéance tombe dans Ne pas déranger : le robot ne part pas à cette heure, ce passage forcé serait donc sauté. Choisissez une échéance plus tôt.",
+  "window.no_start": "dès la fin de Ne pas déranger",
+  "window.no_end": "pas d'échéance",
+  "window.clear": "Effacer {field}"
 }

@@ -285,5 +285,8 @@
   "program.remove": "Rimuovi la passata {n}",
   "program.remove_title": "Rimuovere la passata {n}?",
   "program.window_in_dnd": "La finestra cade tutta nelle ore di non disturbare: questa passata non si farà mai.",
-  "program.deadline_in_dnd": "La scadenza cade nel non disturbare: a quell'ora il robot non parte, quindi questa passata forzata verrebbe saltata. Scegli una scadenza prima."
+  "program.deadline_in_dnd": "La scadenza cade nel non disturbare: a quell'ora il robot non parte, quindi questa passata forzata verrebbe saltata. Scegli una scadenza prima.",
+  "window.no_start": "dalla fine del non disturbare",
+  "window.no_end": "nessuna scadenza",
+  "window.clear": "Togli {field}"
 }

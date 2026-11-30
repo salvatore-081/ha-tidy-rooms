@@ -681,7 +681,7 @@ def test_versions_match() -> None:
     frontend = json.loads((root / "frontend/package.json").read_text())
     lock = json.loads((root / "frontend/package-lock.json").read_text())
     project = (root / "pyproject.toml").read_text()
-    version = "0.6.0"
+    version = "0.7.0"
     assert manifest["version"] == frontend["version"] == version
     assert lock["version"] == lock["packages"][""]["version"] == version
     assert f'version = "{version}"' in project

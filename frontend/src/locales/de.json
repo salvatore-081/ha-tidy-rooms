@@ -285,5 +285,8 @@
   "program.remove": "Durchgang {n} entfernen",
   "program.remove_title": "Durchgang {n} entfernen?",
   "program.window_in_dnd": "Das Zeitfenster liegt ganz in der Nicht-stören-Zeit: Dieser Durchgang wird nie gereinigt.",
-  "program.deadline_in_dnd": "Die Frist liegt in Bitte nicht stören: Dann startet der Roboter nicht, dieser erzwungene Durchgang würde übersprungen. Wähle eine frühere Frist."
+  "program.deadline_in_dnd": "Die Frist liegt in Bitte nicht stören: Dann startet der Roboter nicht, dieser erzwungene Durchgang würde übersprungen. Wähle eine frühere Frist.",
+  "window.no_start": "ab dem Ende von Bitte nicht stören",
+  "window.no_end": "keine Frist",
+  "window.clear": "{field} entfernen"
 }

@@ -6,6 +6,7 @@ import { property } from "lit/decorators.js";
 import { confirmDialog } from "./tr-confirm";
 import { type FormatContext, clockMinutes, formatClock } from "../format";
 import { quietRanges } from "./tr-timeline";
+import "./tr-window-editor";
 import { formCallbacks } from "../form";
 import { shared, tokens } from "../styles";
 import type { FormField, HomeAssistant, PassData } from "../types";
@@ -50,6 +51,8 @@ export interface ModeKinds {
 /** Fields that only apply when the pass vacuums, or when it mops. */
 const VACUUM_FIELDS = ["fan_speed", "quiet_when_occupied"];
 const MOP_FIELDS = ["water"];
+/** Edited on the bar of tr-window-editor, not in ha-form. */
+const WINDOW_FIELDS = ["start", "end"];
 
 /**
  * The fields of one pass: no fan speed when its work mode only mops, no
@@ -272,10 +275,26 @@ export class TrProgramEditor extends LitElement {
             : nothing
       }
       <div class="body">
+        <tr-window-editor
+          .ctx=${this.ctx}
+          .start=${p.start as string | undefined}
+          .end=${p.end as string | undefined}
+          .quietStart=${this.quietStart}
+          .quietEnd=${this.quietEnd}
+          .others=${this._otherWindows(i)}
+          .errors=${errors}
+          ?disabled=${this.disabled}
+          @window-changed=${(ev: CustomEvent<{ start?: string; end?: string }>) =>
+            this._changed(i, { start: ev.detail.start, end: ev.detail.end })}
+        ></tr-window-editor>
         <ha-form
           .hass=${this.hass}
           .data=${p}
-          .schema=${withoutSeconds(fieldsForMode(this.schema, p.work_mode, this.modeKinds))}
+          .schema=${withoutSeconds(
+            fieldsForMode(this.schema, p.work_mode, this.modeKinds).filter(
+              (f) => !WINDOW_FIELDS.includes(f.name),
+            ),
+          )}
           .error=${errors}
           .computeLabel=${cb.computeLabel}
           .computeHelper=${cb.computeHelper}
@@ -287,6 +306,17 @@ export class TrProgramEditor extends LitElement {
         ></ha-form>
       </div>
     </details>`;
+  }
+
+  /** The windows of the other passes, for the bar of pass `index`. */
+  private _otherWindows(index: number): Array<[number, number]> {
+    return this.passes
+      .filter((_, i) => i !== index)
+      .map((p) => [
+        clockMinutes(p.start as string | undefined) ?? 0,
+        clockMinutes(p.end as string | undefined) ?? 24 * 60,
+      ])
+      .filter(([a, b]) => a < b) as Array<[number, number]>;
   }
 
   private _emit(passes: PassData[]) {

@@ -285,5 +285,8 @@
   "program.remove": "Remove pass {n}",
   "program.remove_title": "Remove pass {n}?",
   "program.window_in_dnd": "The window falls entirely within do not disturb: this pass will never be cleaned.",
-  "program.deadline_in_dnd": "Its deadline falls inside do not disturb: the robot cannot start then, so this forced pass would be skipped. Choose an earlier deadline."
+  "program.deadline_in_dnd": "Its deadline falls inside do not disturb: the robot cannot start then, so this forced pass would be skipped. Choose an earlier deadline.",
+  "window.no_start": "from the end of do not disturb",
+  "window.no_end": "no deadline",
+  "window.clear": "Clear {field}"
 }
