@@ -168,7 +168,8 @@ async def ws_subscribe(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Send a snapshot now and after every change (throttled)."""
-    entry_id = _entry(hass, msg["entry_id"]).entry_id
+    entry = _entry(hass, msg["entry_id"])
+    entry_id = entry.entry_id
     last_sent = 0.0
     timer: CALLBACK_TYPE | None = None
 
@@ -193,10 +194,15 @@ async def ws_subscribe(
             timer = async_call_later(hass, wait, send)
 
     unsub = async_dispatcher_connect(hass, update_signal(entry_id), on_update)
+    # A reload (a room, a program or the settings saved) takes longer than the
+    # throttle: the snapshot sent meanwhile says "not loaded", and the engine
+    # has nothing new to report once the entry is loaded again.
+    unsub_state = entry.async_on_state_change(on_update)
 
     @callback
     def cancel() -> None:
         unsub()
+        unsub_state()
         if timer is not None:
             timer()
 

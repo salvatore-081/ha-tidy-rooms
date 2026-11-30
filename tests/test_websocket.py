@@ -677,7 +677,7 @@ def test_versions_match() -> None:
     frontend = json.loads((root / "frontend/package.json").read_text())
     lock = json.loads((root / "frontend/package-lock.json").read_text())
     project = (root / "pyproject.toml").read_text()
-    version = "0.5.0"
+    version = "0.5.1"
     assert manifest["version"] == frontend["version"] == version
     assert lock["version"] == lock["packages"][""]["version"] == version
     assert f'version = "{version}"' in project
@@ -739,3 +739,49 @@ async def test_pass_form_without_work_mode_entity(
     )
     names = [f["name"] for f in res["result"]["pass_schema"]]
     assert "fan_speed" in names and "work_mode" not in names
+
+
+async def test_subscription_follows_a_reload(
+    hass: HomeAssistant, freezer, hass_ws_client
+) -> None:
+    """Saving a room reloads the entry: the panel gets the loaded snapshot back.
+
+    The engine's last update comes during its setup, while the entry is not
+    loaded yet; without a snapshot once it is, the panel stays empty.
+    """
+    client = await _ws(hass_ws_client, hass)
+    entry, kitchen, _ = await make(hass, freezer)
+    with patch("custom_components.tidy_rooms.websocket_api.THROTTLE", 0):
+        res = await _call(client, type="tidy_rooms/subscribe", entry_id=entry.entry_id)
+        sub_id = res["id"]
+        assert (await client.receive_json())["event"]["loaded"] is True
+
+        room_id = next(iter(entry.subentries))
+        await client.send_json_auto_id(
+            {
+                "type": "tidy_rooms/room/save",
+                "entry_id": entry.entry_id,
+                "room_id": room_id,
+                "data": {CONF_AREA: kitchen.id, CONF_EMPTY_MINUTES: 20},
+            }
+        )
+        events, result, last = [], None, None
+
+        async def read(until: str) -> None:
+            nonlocal result, last
+            while (msg := await client.receive_json())["type"] != until:
+                if msg.get("id") == sub_id and msg["type"] == "event":
+                    last = msg["event"]
+                    events.append(last["loaded"])
+            if until == "result":
+                result = msg["result"]
+
+        await read("result")  # the save is handled, the reload scheduled
+        await hass.async_block_till_done()
+        # Everything sent so far arrives before the answer to a ping.
+        await client.send_json({"id": 999, "type": "ping"})
+        await read("pong")
+    assert result == {"room_id": room_id}
+    assert False in events  # the reload was seen
+    assert last is not None and last["loaded"] is True
+    assert last["rooms"][0]["empty_minutes"] == 20
