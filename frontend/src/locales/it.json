@@ -288,5 +288,7 @@
   "program.deadline_in_dnd": "La scadenza cade nel non disturbare: a quell'ora il robot non parte, quindi questa passata forzata verrebbe saltata. Scegli una scadenza prima.",
   "window.no_start": "dalla fine del non disturbare",
   "window.no_end": "nessuna scadenza",
-  "window.clear": "Togli {field}"
+  "window.clear": "Togli {field}",
+  "window.end_forced": "Scadenza · pulisce comunque",
+  "window.end_skipped": "Scadenza · altrimenti salta"
 }

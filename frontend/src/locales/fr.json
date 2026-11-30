@@ -288,5 +288,7 @@
   "program.deadline_in_dnd": "L'échéance tombe dans Ne pas déranger : le robot ne part pas à cette heure, ce passage forcé serait donc sauté. Choisissez une échéance plus tôt.",
   "window.no_start": "dès la fin de Ne pas déranger",
   "window.no_end": "pas d'échéance",
-  "window.clear": "Effacer {field}"
+  "window.clear": "Effacer {field}",
+  "window.end_forced": "Échéance · nettoie quand même",
+  "window.end_skipped": "Échéance · sinon sauté"
 }

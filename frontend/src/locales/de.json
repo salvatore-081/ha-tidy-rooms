@@ -288,5 +288,7 @@
   "program.deadline_in_dnd": "Die Frist liegt in Bitte nicht stören: Dann startet der Roboter nicht, dieser erzwungene Durchgang würde übersprungen. Wähle eine frühere Frist.",
   "window.no_start": "ab dem Ende von Bitte nicht stören",
   "window.no_end": "keine Frist",
-  "window.clear": "{field} entfernen"
+  "window.clear": "{field} entfernen",
+  "window.end_forced": "Frist · reinigt trotzdem",
+  "window.end_skipped": "Frist · sonst übersprungen"
 }

@@ -15,6 +15,17 @@ const pct = (minutes: number) => `${(minutes / DAY) * 100}%`;
 
 export type Edge = "start" | "end";
 
+/**
+ * The icon of each edge, on its handle and next to its field: "not before"
+ * starts the window; the deadline is an alarm when the pass is cleaned
+ * anyway then (forced), a skip when it is dropped.
+ */
+export const edgeIcon = (edge: Edge, forced: boolean): string =>
+  edge === "start" ? "mdi:play" : forced ? "mdi:alarm" : "mdi:skip-next";
+
+/** Near its end of the bar a time label turns inward, so it stays on the bar. */
+const MARGIN = 120;
+
 /** "HH:MM:00" for minutes since midnight. */
 export const clockValue = (minutes: number): string =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`;
@@ -55,6 +66,8 @@ export class TrWindowEditor extends LitElement {
   /** Error codes by field ("start", "end"), from saving. */
   @property({ attribute: false }) errors: Record<string, string> = {};
   @property({ type: Boolean, reflect: true }) disabled = false;
+  /** The pass is cleaned at its deadline even if the room is occupied. */
+  @property({ type: Boolean }) forced = true;
 
   @query(".track") private _track!: HTMLElement;
   private _dragging: Edge | null = null;
@@ -67,7 +80,7 @@ export class TrWindowEditor extends LitElement {
     .track {
       position: relative;
       height: 28px;
-      margin: 8px 10px 0;
+      margin: 24px 12px 0;
       border-radius: 6px;
       background: color-mix(in srgb, var(--primary-text-color, #212121) 6%, transparent);
       touch-action: none;
@@ -103,21 +116,57 @@ export class TrWindowEditor extends LitElement {
     }
     .handle {
       position: absolute;
-      top: 2px;
-      width: 20px;
-      height: 20px;
-      margin-left: -10px;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
       border-radius: 50%;
       box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: var(--primary-color, #03a9f4);
+      color: var(--text-primary-color, #fff);
       border: 2px solid var(--card-background-color, #fff);
       box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
       cursor: grab;
       touch-action: none;
     }
+    .handle ha-icon {
+      --mdc-icon-size: 14px;
+      pointer-events: none;
+    }
     .handle.unset {
       background: var(--card-background-color, #fff);
+      color: var(--primary-color, #03a9f4);
       border: 2px dashed var(--primary-color, #03a9f4);
+    }
+    .tag {
+      position: absolute;
+      top: -20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+      color: var(--primary-text-color, #212121);
+      pointer-events: none;
+    }
+    .tag.left {
+      transform: translateX(calc(-100% + 8px));
+    }
+    .tag.right {
+      transform: translateX(-8px);
+    }
+    .tag.invalid {
+      color: var(--error-color, #db4437);
+    }
+    label .name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    label .name ha-icon {
+      --mdc-icon-size: 16px;
+      color: var(--primary-color, #03a9f4);
     }
     .handle.invalid {
       background: var(--error-color, #db4437);
@@ -129,7 +178,7 @@ export class TrWindowEditor extends LitElement {
     .hours {
       position: relative;
       height: 16px;
-      margin: 2px 10px 0;
+      margin: 2px 12px 0;
       font-size: 0.75rem;
       color: var(--secondary-text-color, #727272);
     }
@@ -207,6 +256,7 @@ export class TrWindowEditor extends LitElement {
           ([a, b]) => html`<div class="other" style="left:${pct(a)};width:${pct(b - a)}"></div>`,
         )}
         <div class="window" style="left:${pct(from)};width:${pct(to - from)}"></div>
+        ${this._tag("start", start)} ${this._tag("end", end)}
         ${this._handle("start", from, start === null)} ${this._handle("end", to, end === null)}
       </div>
       <div class="hours" aria-hidden="true">
@@ -222,6 +272,28 @@ export class TrWindowEditor extends LitElement {
     `;
   }
 
+  /** What an edge does: the deadline says whether the pass is cleaned anyway or skipped. */
+  private _name(edge: Edge): string {
+    const { t } = this.ctx;
+    if (edge === "start") return t("field.start");
+    return t(this.forced ? "window.end_forced" : "window.end_skipped");
+  }
+
+  /**
+   * The time over a handle: "not before" to the left of it, the deadline to
+   * the right, so the two never overlap (turned inward near the ends).
+   */
+  private _tag(edge: Edge, minutes: number | null) {
+    if (minutes === null) return nothing;
+    const left = edge === "start" ? minutes >= MARGIN : minutes > DAY - MARGIN;
+    return html`<span
+      class="tag ${left ? "left" : "right"} ${this.errors[edge] ? "invalid" : ""}"
+      style="left:${pct(minutes)}"
+      aria-hidden="true"
+      >${formatClock(clockValue(minutes), this.ctx)}</span
+    >`;
+  }
+
   private _handle(edge: Edge, at: number, unset: boolean) {
     const { t } = this.ctx;
     const value = edge === "start" ? this.start : this.end;
@@ -233,22 +305,26 @@ export class TrWindowEditor extends LitElement {
       style="left:${pct(at)}"
       role="slider"
       tabindex=${this.disabled ? -1 : 0}
-      aria-label=${t(`field.${edge}`)}
+      aria-label=${this._name(edge)}
       aria-valuemin="0"
       aria-valuemax=${DAY}
       aria-valuenow=${at}
       aria-valuetext=${text}
       aria-disabled=${this.disabled ? "true" : "false"}
-      title="${t(`field.${edge}`)}: ${text}"
+      title="${this._name(edge)}: ${text}"
       @pointerdown=${(ev: PointerEvent) => this._handleDown(ev, edge)}
       @keydown=${(ev: KeyboardEvent) => this._key(ev, edge)}
-    ></div>`;
+    >
+      <ha-icon .icon=${edgeIcon(edge, this.forced)}></ha-icon>
+    </div>`;
   }
 
   private _field(edge: Edge, minutes: number | null) {
     const { t } = this.ctx;
     return html`<label>
-      ${t(`field.${edge}`)}
+      <span class="name"
+        ><ha-icon .icon=${edgeIcon(edge, this.forced)}></ha-icon>${this._name(edge)}</span
+      >
       <span class="row">
         <input
           type="time"

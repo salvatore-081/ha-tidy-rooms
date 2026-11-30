@@ -288,5 +288,7 @@
   "program.deadline_in_dnd": "Its deadline falls inside do not disturb: the robot cannot start then, so this forced pass would be skipped. Choose an earlier deadline.",
   "window.no_start": "from the end of do not disturb",
   "window.no_end": "no deadline",
-  "window.clear": "Clear {field}"
+  "window.clear": "Clear {field}",
+  "window.end_forced": "Deadline · cleans anyway",
+  "window.end_skipped": "Deadline · skipped otherwise"
 }

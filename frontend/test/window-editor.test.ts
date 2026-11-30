@@ -43,6 +43,28 @@ describe("window editor", () => {
     expect([...inputs].map((i) => i.value)).toEqual(["20:30", "22:00"]);
     const handles = root.querySelectorAll('[role="slider"]');
     expect(handles[1].getAttribute("aria-valuenow")).toBe("1320");
+    // Each handle says which edge it is, with its icon and its time over it.
+    expect(handles[0].getAttribute("aria-label")).toBe("Non prima delle");
+    expect(handles[1].getAttribute("aria-label")).toBe("Scadenza · pulisce comunque");
+    expect((handles[0].querySelector("ha-icon") as unknown as { icon: string }).icon).toBe(
+      "mdi:play",
+    );
+    expect((handles[1].querySelector("ha-icon") as unknown as { icon: string }).icon).toBe(
+      "mdi:alarm",
+    );
+    expect([...root.querySelectorAll(".tag")].map((e) => e.textContent)).toEqual([
+      "20:30",
+      "22:00",
+    ]);
+  });
+
+  it("names a deadline that is not forced as skipped", async () => {
+    const el = await mount({ start: "10:00:00", end: "12:30:00", forced: false });
+    const end = el.shadowRoot!.querySelectorAll('[role="slider"]')[1];
+    expect(end.getAttribute("aria-label")).toBe("Scadenza · altrimenti salta");
+    expect((end.querySelector("ha-icon") as unknown as { icon: string }).icon).toBe(
+      "mdi:skip-next",
+    );
   });
 
   it("moves the deadline with the keyboard and clears it with End", async () => {

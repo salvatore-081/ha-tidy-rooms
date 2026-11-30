@@ -288,5 +288,7 @@
   "program.deadline_in_dnd": "La hora límite cae en No molestar: a esa hora el robot no sale, así que esta pasada forzada se saltaría. Elige una hora límite anterior.",
   "window.no_start": "desde el final de No molestar",
   "window.no_end": "sin hora límite",
-  "window.clear": "Quitar {field}"
+  "window.clear": "Quitar {field}",
+  "window.end_forced": "Hora límite · limpia igualmente",
+  "window.end_skipped": "Hora límite · si no, se salta"
 }

@@ -279,6 +279,7 @@ export class TrProgramEditor extends LitElement {
           .ctx=${this.ctx}
           .start=${p.start as string | undefined}
           .end=${p.end as string | undefined}
+          .forced=${p.forced !== false}
           .quietStart=${this.quietStart}
           .quietEnd=${this.quietEnd}
           .others=${this._otherWindows(i)}
